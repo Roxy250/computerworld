@@ -1,0 +1,382 @@
+@file:OptIn(ExperimentalMaterial3Api::class)
+
+package com.computerworld.app.pricelist
+
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Search
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FilterChipDefaults
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Tab
+import androidx.compose.material3.TabRow
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.TopAppBar
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.hilt.navigation.compose.hiltViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.computerworld.app.R
+import com.computerworld.app.core.formatDateTime
+import com.computerworld.app.core.ui.rememberScanAction
+import com.computerworld.app.data.local.ItemEntity
+import com.computerworld.app.sync.SyncInfo
+import com.computerworld.app.sync.syncErrorMessage
+import com.computerworld.app.sync.toUserMessage
+
+@Composable
+fun PriceListScreen(
+    announcement: String,
+    onOpenSettings: () -> Unit,
+    onOpenLogin: () -> Unit,
+    viewModel: PriceListViewModel = hiltViewModel()
+) {
+    val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val editUi by viewModel.editUi.collectAsStateWithLifecycle()
+    val snackbarHostState = remember { SnackbarHostState() }
+    val context = LocalContext.current
+    val focusManager = LocalFocusManager.current
+    var editing by remember { mutableStateOf<ItemEntity?>(null) }
+
+    val msgSaved = stringResource(R.string.msg_saved)
+    val msgScanFailed = stringResource(R.string.msg_scan_failed)
+
+    val scan = rememberScanAction(
+        onResult = { viewModel.onBarcodeScanned(it) },
+        onFail = { viewModel.onScanFailed() }
+    )
+
+    LaunchedEffect(Unit) {
+        viewModel.eventFlow.collect { event ->
+            when (event) {
+                is PriceListEvent.SyncDone ->
+                    snackbarHostState.showSnackbar(event.outcome.toUserMessage(context))
+                is PriceListEvent.BarcodeNotFound ->
+                    snackbarHostState.showSnackbar(
+                        context.getString(R.string.msg_barcode_not_found, event.code)
+                    )
+                PriceListEvent.ScanFailed -> snackbarHostState.showSnackbar(msgScanFailed)
+                PriceListEvent.EditSaved -> {
+                    editing = null
+                    snackbarHostState.showSnackbar(msgSaved)
+                }
+            }
+        }
+    }
+
+    val editItem = editing
+    if (editItem != null) {
+        EditItemDialog(
+            item = editItem,
+            canEditPrice = state.access.canEditPrice,
+            canAssignBarcode = state.access.canAssignBarcode,
+            ui = editUi,
+            onSave = { priceText, barcode -> viewModel.saveEdit(editItem.id, priceText, barcode) },
+            onDismiss = {
+                viewModel.clearEditError()
+                editing = null
+            }
+        )
+    }
+
+    Scaffold(
+        topBar = {
+            TopAppBar(
+                title = {
+                    Text(state.syncInfo.shopName.ifBlank { stringResource(R.string.app_name) })
+                },
+                actions = {
+                    if (state.syncing) {
+                        Box(modifier = Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+                            CircularProgressIndicator(modifier = Modifier.size(24.dp), strokeWidth = 2.dp)
+                        }
+                    } else {
+                        IconButton(onClick = viewModel::onRefresh) {
+                            Icon(Icons.Default.Refresh, contentDescription = stringResource(R.string.cd_refresh))
+                        }
+                    }
+                    val session = state.access.session
+                    TextButton(onClick = if (session == null) onOpenLogin else onOpenSettings) {
+                        Text(session?.displayName ?: stringResource(R.string.button_login))
+                    }
+                    IconButton(onClick = onOpenSettings) {
+                        Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.cd_settings))
+                    }
+                }
+            )
+        },
+        snackbarHost = { SnackbarHost(snackbarHostState) }
+    ) { padding ->
+        Column(modifier = Modifier.padding(padding).fillMaxSize()) {
+
+            AnnouncementCard(announcement)
+
+            OutlinedTextField(
+                value = state.query,
+                onValueChange = viewModel::onQueryChange,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 8.dp),
+                singleLine = true,
+                placeholder = { Text(stringResource(R.string.search_hint)) },
+                leadingIcon = { Icon(Icons.Default.Search, contentDescription = null) },
+                trailingIcon = {
+                    Row {
+                        if (state.query.isNotEmpty()) {
+                            IconButton(onClick = { viewModel.onQueryChange("") }) {
+                                Icon(
+                                    Icons.Default.Clear,
+                                    contentDescription = stringResource(R.string.cd_clear_search)
+                                )
+                            }
+                        }
+                        IconButton(onClick = scan) {
+                            Icon(
+                                painter = painterResource(R.drawable.ic_barcode),
+                                contentDescription = stringResource(R.string.cd_scan)
+                            )
+                        }
+                    }
+                },
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { focusManager.clearFocus() })
+            )
+
+            TabRow(selectedTabIndex = state.tab.ordinal) {
+                Tab(
+                    selected = state.tab == ItemTab.SERVICES,
+                    onClick = { viewModel.onTabChange(ItemTab.SERVICES) },
+                    text = { Text(stringResource(R.string.tab_services)) }
+                )
+                Tab(
+                    selected = state.tab == ItemTab.PRODUCTS,
+                    onClick = { viewModel.onTabChange(ItemTab.PRODUCTS) },
+                    text = { Text(stringResource(R.string.tab_products)) }
+                )
+            }
+
+            val chipColors = FilterChipDefaults.filterChipColors(
+                selectedContainerColor = MaterialTheme.colorScheme.primary,
+                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+            )
+            LazyRow(
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                item {
+                    FilterChip(
+                        selected = state.scope is Scope.All,
+                        onClick = { viewModel.onScopeChange(Scope.All) },
+                        label = { Text(stringResource(R.string.chip_all)) },
+                        colors = chipColors
+                    )
+                }
+                items(state.categories) { category ->
+                    FilterChip(
+                        selected = (state.scope as? Scope.Category)?.name == category,
+                        onClick = { viewModel.onScopeChange(Scope.Category(category)) },
+                        label = { Text(category) },
+                        colors = chipColors
+                    )
+                }
+            }
+
+            StatusLine(state.syncInfo)
+
+            if (state.rows.isEmpty()) {
+                EmptyState(state)
+            } else {
+                val canEdit = state.access.canEdit
+                LazyColumn(modifier = Modifier.fillMaxSize()) {
+                    items(state.rows, key = { it.item.id }, contentType = { "item" }) { row ->
+                        ItemListRow(
+                            row = row,
+                            onClick = if (canEdit) ({ editing = row.item }) else null
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun AnnouncementCard(message: String) {
+    if (message.isBlank()) return
+    var dismissed by rememberSaveable(message) { mutableStateOf(false) }
+    if (dismissed) return
+    Card(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)
+    ) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(
+                message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onPrimaryContainer
+            )
+            TextButton(onClick = { dismissed = true }, modifier = Modifier.align(Alignment.End)) {
+                Text(stringResource(R.string.button_dismiss))
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatusLine(info: SyncInfo) {
+    val context = LocalContext.current
+    Column(modifier = Modifier.padding(horizontal = 16.dp)) {
+        val statusText = if (info.lastSyncMillis == 0L) {
+            stringResource(R.string.status_never_synced)
+        } else {
+            stringResource(
+                R.string.status_version_checked,
+                info.dataVersion,
+                formatDateTime(info.lastSyncMillis)
+            )
+        }
+        Text(
+            statusText,
+            style = MaterialTheme.typography.labelSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+        if (info.lastErrorKind.isNotEmpty()) {
+            val errorText = syncErrorMessage(context, info.lastErrorKind, info.lastErrorDetail)
+            if (errorText != null) {
+                Card(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(vertical = 6.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = MaterialTheme.colorScheme.errorContainer
+                    )
+                ) {
+                    Text(
+                        errorText,
+                        modifier = Modifier.padding(12.dp),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onErrorContainer
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun EmptyState(state: PriceListUiState) {
+    val text = if (!state.hasAnyItemsInTab && state.query.isEmpty()) {
+        stringResource(R.string.empty_no_data)
+    } else {
+        stringResource(R.string.empty_no_results)
+    }
+    Box(modifier = Modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+        Text(
+            text,
+            style = MaterialTheme.typography.bodyLarge,
+            textAlign = TextAlign.Center,
+            color = MaterialTheme.colorScheme.onSurfaceVariant
+        )
+    }
+}
+
+@Composable
+private fun ItemListRow(row: UiItem, onClick: (() -> Unit)?) {
+    val item = row.item
+    Column {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+                .padding(horizontal = 16.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    item.name,
+                    style = MaterialTheme.typography.bodyLarge,
+                    fontWeight = FontWeight.SemiBold
+                )
+                if (item.details.isNotBlank()) {
+                    Text(
+                        item.details,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
+            }
+            Spacer(Modifier.width(12.dp))
+            Column(horizontalAlignment = Alignment.End) {
+                if (row.noteIsPrice) {
+                    Text(
+                        item.priceNote,
+                        style = MaterialTheme.typography.titleSmall,
+                        fontWeight = FontWeight.Bold
+                    )
+                } else {
+                    Text(
+                        row.priceText,
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
+                    )
+                    if (item.priceNote.isNotBlank()) {
+                        Text(
+                            item.priceNote,
+                            style = MaterialTheme.typography.labelSmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
+                }
+            }
+        }
+        HorizontalDivider()
+    }
+}

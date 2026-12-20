@@ -1,0 +1,184 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Computer World</string>
+
+    <!-- Price list -->
+    <string name="tab_services">Services</string>
+    <string name="tab_products">Products</string>
+    <string name="search_hint">Search or scan a barcode</string>
+    <string name="chip_all">All</string>
+    <string name="cd_clear_search">Clear search</string>
+    <string name="cd_scan">Scan barcode</string>
+    <string name="cd_refresh">Refresh prices</string>
+    <string name="cd_settings">Settings</string>
+    <string name="cd_back">Back</string>
+    <string name="button_dismiss">Dismiss</string>
+    <string name="button_login">Login</string>
+    <string name="empty_no_results">Nothing found. Try a different word.</string>
+    <string name="empty_no_data">No prices yet. Tap the refresh button to download the price list.</string>
+    <string name="status_version_checked">Price list v%1$d · checked %2$s</string>
+    <string name="status_never_synced">Price list not downloaded yet</string>
+    <string name="msg_barcode_not_found">No item has the barcode %1$s.</string>
+    <string name="msg_scan_failed">Could not open the scanner. Please update Google Play services.</string>
+    <string name="msg_saved">Saved.</string>
+
+    <!-- Edit item -->
+    <string name="edit_title">Edit item</string>
+    <string name="edit_price_label">Price (₹)</string>
+    <string name="edit_barcode_label">Barcode</string>
+    <string name="edit_barcode_hint">Scan or type. Leave empty to remove.</string>
+    <string name="button_save">Save</string>
+    <string name="button_cancel">Cancel</string>
+    <string name="button_ok">OK</string>
+    <string name="edit_error_not_logged_in">Please login first.</string>
+    <string name="edit_error_not_allowed">You do not have permission to do this.</string>
+    <string name="edit_error_item_not_found">This item was not found.</string>
+    <string name="edit_error_invalid_price">Enter a valid price, for example 250 or 250.50.</string>
+    <string name="edit_error_invalid_barcode">The barcode must be 4 to 64 characters with no spaces.</string>
+    <string name="edit_error_barcode_in_use">This barcode is already used by another item. %1$s</string>
+    <string name="edit_error_not_configured">Editing needs the Apps Script link in Config.kt.</string>
+    <string name="edit_error_network">No internet. Prices can only be changed online.</string>
+    <string name="edit_error_server">The server gave an error (%1$s). Nothing was changed.</string>
+    <string name="edit_error_rejected">The sheet did not accept the change. %1$s</string>
+
+    <!-- Sync messages -->
+    <string name="sync_updated">Price list updated to version %1$d (%2$d items).</string>
+    <string name="sync_up_to_date">Already up to date (version %1$d).</string>
+    <string name="sync_busy">An update is already running.</string>
+    <string name="sync_failed_network">Could not reach the internet or the server. Saved prices are still available.</string>
+    <string name="sync_failed_server">The server gave an error (%1$s). Saved prices are still available.</string>
+    <string name="sync_failed_invalid">The new price file has a problem, so nothing was changed. %1$s</string>
+    <string name="sync_failed_license">Access is disabled. Please contact the developer.</string>
+    <string name="sync_failed_not_configured">The data links are not set in the app (Config.kt).</string>
+
+    <!-- Sync and license screen -->
+    <string name="info_title">Sync and license</string>
+    <string name="section_shop">Shop</string>
+    <string name="section_prices">Price data</string>
+    <string name="section_license">License</string>
+    <string name="section_app">App</string>
+    <string name="label_shop_name">Shop name</string>
+    <string name="label_shop_phone">Phone</string>
+    <string name="label_data_version">Data version</string>
+    <string name="label_updated_on">Updated on</string>
+    <string name="label_last_checked">Last checked</string>
+    <string name="label_last_error">Last problem</string>
+    <string name="label_license_status">Status</string>
+    <string name="label_license_expires">Valid until</string>
+    <string name="label_license_verified">Last verified online</string>
+    <string name="label_app_version">App version</string>
+    <string name="value_never">Never</string>
+    <string name="value_none">—</string>
+    <string name="license_active">Active</string>
+    <string name="license_no_expiry">No expiry date</string>
+    <string name="button_refresh_now">Refresh now</string>
+    <string name="button_refreshing">Refreshing…</string>
+
+    <!-- License gate -->
+    <string name="checking_license">Checking license…</string>
+    <string name="blocked_title">Access disabled</string>
+    <string name="blocked_contact">Please contact the developer.</string>
+    <string name="blocked_reason_key_missing">The license key could not be found.</string>
+    <string name="blocked_reason_inactive">This app has been switched off.</string>
+    <string name="blocked_reason_expired">The license has expired.</string>
+    <string name="blocked_reason_update_required">Please install the latest version of the app.</string>
+    <string name="blocked_reason_clock">The date and time on this phone look wrong. Correct them, connect to the internet and try again.</string>
+    <string name="blocked_reason_grace">The app could not verify its license for more than %1$d days. Please connect to the internet and try again.</string>
+    <string name="blocked_reason_first_check">Internet is needed once to activate the app. Please connect and try again.</string>
+    <string name="blocked_reason_not_configured">The license link is not set in the app (Config.kt).</string>
+    <string name="button_call">Call</string>
+    <string name="button_whatsapp">WhatsApp</string>
+    <string name="button_retry">Try again</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="section_account">Account</string>
+    <string name="section_admin">Admin</string>
+    <string name="settings_not_logged_in">You are not logged in. Prices can be viewed without login.</string>
+    <string name="settings_logged_in_as">%1$s · %2$s</string>
+    <string name="role_admin">Admin</string>
+    <string name="role_manager">Manager</string>
+    <string name="role_staff">Staff</string>
+    <string name="button_logout">Logout</string>
+    <string name="button_change_pin">Change my PIN</string>
+    <string name="settings_users">Users</string>
+    <string name="settings_permissions">Permissions</string>
+    <string name="settings_audit">Activity log</string>
+    <string name="settings_auto_lock">Auto logout when idle</string>
+    <string name="auto_lock_minutes">%1$d minutes</string>
+    <string name="auto_lock_never">Never</string>
+    <string name="settings_sync_license">Sync and license</string>
+
+    <!-- Login -->
+    <string name="login_title">Login</string>
+    <string name="login_choose_user">Who are you?</string>
+    <string name="login_enter_pin">Enter your PIN</string>
+    <string name="login_enter_password">Enter your password</string>
+    <string name="login_use_password">Use password instead</string>
+    <string name="login_use_pin">Use PIN instead</string>
+    <string name="login_pin_label">PIN (4 to 6 digits)</string>
+    <string name="login_password_label">Password</string>
+    <string name="login_wrong_pin">Wrong PIN. %1$d tries left.</string>
+    <string name="login_wrong_password">Wrong password. %1$d tries left.</string>
+    <string name="login_locked">Too many wrong tries. Locked until %1$s. The Admin can unlock you.</string>
+    <string name="login_unavailable">This user is not available.</string>
+    <string name="login_no_users">No users yet. Create the Admin account to start.</string>
+
+    <!-- First Admin setup -->
+    <string name="setup_title">Create Admin account</string>
+    <string name="setup_intro">This account controls the whole app. Remember the password: it cannot be recovered.</string>
+    <string name="field_name">Full name</string>
+    <string name="field_username">Username (letters, numbers)</string>
+    <string name="field_password">Password (6 or more characters)</string>
+    <string name="field_password_confirm">Repeat password</string>
+    <string name="field_pin">PIN (4 to 6 digits)</string>
+    <string name="field_pin_confirm">Repeat PIN</string>
+    <string name="button_create">Create</string>
+    <string name="err_passwords_differ">The two passwords are not the same.</string>
+    <string name="err_pins_differ">The two PINs are not the same.</string>
+
+    <!-- Set PIN -->
+    <string name="setpin_title">Set your PIN</string>
+    <string name="setpin_intro">Choose a 4 to 6 digit PIN. Next time you only need your PIN.</string>
+    <string name="button_save_pin">Save PIN</string>
+    <string name="change_pin_title">Change PIN</string>
+    <string name="field_current_password">Current password</string>
+    <string name="field_new_pin">New PIN (4 to 6 digits)</string>
+    <string name="msg_pin_changed">PIN changed.</string>
+
+    <!-- User errors -->
+    <string name="user_error_name_empty">Please enter a name.</string>
+    <string name="user_error_username_invalid">Username must be 3 to 20 letters, numbers, dot or underscore.</string>
+    <string name="user_error_username_taken">This username is already used.</string>
+    <string name="user_error_password_weak">Password must have at least 6 characters.</string>
+    <string name="user_error_pin_invalid">PIN must be 4 to 6 digits.</string>
+    <string name="user_error_wrong_password">The password is wrong.</string>
+    <string name="user_error_not_allowed">This is not allowed.</string>
+
+    <!-- Users screen -->
+    <string name="users_title">Users</string>
+    <string name="users_add">Add user</string>
+    <string name="users_role">Role</string>
+    <string name="users_initial_password">Starting password (6 or more)</string>
+    <string name="users_status_active">Active</string>
+    <string name="users_status_disabled">Disabled</string>
+    <string name="users_status_locked">Locked</string>
+    <string name="users_unlock">Unlock</string>
+    <string name="users_reset_password">Reset password</string>
+    <string name="users_disable">Disable</string>
+    <string name="users_enable">Enable</string>
+    <string name="users_new_password">New password (6 or more)</string>
+    <string name="users_reset_note">The user must set a new PIN at the next login.</string>
+    <string name="msg_done">Done.</string>
+
+    <!-- Permissions screen -->
+    <string name="permissions_title">Permissions</string>
+    <string name="permissions_intro">Admin always has every permission. Switch the others on or off.</string>
+    <string name="perm_edit_prices">Change prices</string>
+    <string name="perm_assign_barcodes">Assign barcodes</string>
+    <string name="perm_view_audit_log">View activity log</string>
+
+    <!-- Activity log -->
+    <string name="audit_title">Activity log</string>
+    <string name="audit_empty">Nothing recorded yet.</string>
+</resources>

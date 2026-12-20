@@ -1,0 +1,95 @@
+id,type,category,name,details,price,price_note,cost_price,stock,active
+1,service,Aadhaar,Aadhaar,Black Print with Download,20,,,,1
+2,service,Aadhaar,Aadhaar,Colour Print with Download,40,,,,1
+3,service,Aadhaar,Aadhaar,Colour Photo Print with Download,50,,,,1
+4,service,Aadhaar,Aadhaar,Colour Photo Print with Lamination,70,,,,1
+5,service,Aadhaar,Aadhaar,Aadhaar Card Correction,150,,,,1
+6,service,Aadhaar,Aadhaar,10 Year update,80,,,,1
+7,service,Aadhaar,Aadhaar,PVC Card Print,100,,,,1
+8,service,PAN Card,PAN Card,E-PAN Card (Income Tax) with PVC Print,200,,,,1
+9,service,PAN Card,PAN Card,NSDL/UTI PAN Card (New or Correction),250,,,,1
+10,service,PAN Card,PAN Card,PVC Card Print,100,,,,1
+11,service,Voter ID,Voter ID,New,100,,,,1
+12,service,Voter ID,Voter ID,Correction/Reprint Apply,80,,,,1
+13,service,Voter ID,Voter ID,PVC Card Print,100,,,,1
+14,service,RTC Print,RTC Print,One Page,25,,,,1
+15,service,RTC Print,RTC Print,Extra Page,5,,,,1
+16,service,RTC Print,RTC Print,EC (Minimum Charges),50,,,,1
+17,service,RTC Print,RTC Print,MR Copy,50,,,,1
+18,service,EPFO,EPFO,Activation,80,,,,1
+19,service,EPFO,EPFO,Nomination (2 Members),150,,,,1
+20,service,EPFO,EPFO,Nomination (2 or More Members),200,,,,1
+21,service,EPFO,EPFO,EPFO Claim,80,,,,1
+22,service,EPFO,EPFO,Password Reset,30,,,,1
+23,service,Passport,Passport Apply,Minor Passport,1750,,,,1
+24,service,Passport,Passport Apply,Major Passport,3100,,,,1
+25,service,Passport,Passport Apply,Major Passport (Tatkaal),5000,,,,1
+26,service,Passport,Passport Apply,Renewal,3100,,,,1
+27,service,Ration Card,Ration Card,New APL/BPL Apply (1 Member),150,,,,1
+28,service,Ration Card,Ration Card,Extra Member (+20),20,,,,1
+29,service,Ration Card,Ration Card,Correction (Per Member),100,,,,1
+30,service,Ration Card,Ration Card,Re-Print with Lamination,70,,,,1
+31,service,Jeevan Pramaan,Jeevan Pramaan,2 Certificate Prints with Seal,60,,,,1
+32,service,Food License,Food License (FSSAI) Apply,,300,,,,1
+33,service,Ayushman,Ayushman Card,Application + Print with Lamination,100,,,,1
+34,service,Ayushman,Ayushman Card,Ayushman PVC Card,150,,,,1
+35,service,Health Card,KMC Health Card (2+2),,650,,,,1
+36,service,E-Shram,E-Shram Card,Application,50,,,,1
+37,service,E-Shram,E-Shram Card,Black & White Print,30,,,,1
+38,service,E-Shram,E-Shram Card,Colour Print,40,,,,1
+39,service,E-Shram,E-Shram Card,Colour Print with Lamination,60,,,,1
+40,service,E-Shram,E-Shram Card,PVC Card Print,100,,,,1
+41,service,Certificates,Income and Caste Certificate,Application Form,5,,,,1
+42,service,Certificates,Income and Caste Certificate,Apply for OBC/SC and ST + Print,150,,,,1
+43,service,Certificates,"Residential, Population Certificate",,120,,,,1
+44,service,Senior Citizen Card,Senior Citizen Card,Application Charges,60,,,,1
+45,service,Senior Citizen Card,Senior Citizen Card,Colour Print with Lamination,40,,,,1
+46,service,Senior Citizen Card,Senior Citizen Card,PVC Card,100,,,,1
+47,service,Pension,Sandhya Suraksha Yojana,Application Form,20,,,,1
+48,service,Pension,Sandhya Suraksha Yojana,Application Charges,150,,,,1
+49,service,Pension,Oldage Pension,Application Form,10,,,,1
+50,service,Pension,Oldage Pension,Application Charges,150,,,,1
+51,service,Pension,"Manaswini, Handicapped Pension",Application Form,10,,,,1
+52,service,Pension,"Manaswini, Handicapped Pension",Application Charges,120,,,,1
+53,service,UDID,UDID Card,,180,,,,1
+54,service,Labour Card,Labour Card,New/Renewal Apply (One Year),400,,,,1
+55,service,Labour Card,Labour Card,Smart Card Apply,200,,,,1
+56,service,Labour Card,Labour Card,Certificate Download with Colour Print,40,,,,1
+57,service,Labour Card,Labour Card,Download with Colour Print & Lamination,60,,,,1
+58,service,Labour Card,Labour Card,Marriage Assistance,250,,,,1
+59,service,Labour Card,Labour Card,Medical Assistance,250,,,,1
+60,service,Labour Card,Labour Card,Educational Assistance,150,,,,1
+61,service,Police Verification,Police Verification,Police Verification (Rs 75),150,,,,1
+62,service,Police Verification,Police Verification,Certificate Download with Colour Print (2 Copies),40,,,,1
+63,service,Education Certificates,SSLC Duplicate Marks Card Apply,,300,,,,1
+64,service,Education Certificates,PUC Duplicate Marks Card Apply,,300,,,,1
+65,service,Business,Udyam Registration,,250,,,,1
+66,service,Loans,Vidya Lakshmi Education Loan,,300,,,,1
+67,service,FASTag,New FASTag Charges (ICICI),,50,,,,1
+68,service,FASTag,FASTag Recharge (Up to ₹500),,20,,,,1
+69,service,Tickets,Tirupati Ticket Booking,,50,,,,1
+70,service,Tickets,Sabarimala Ticket Booking (1 Member),,30,,,,1
+71,service,Govt Schemes,PM SYM/NPS/PMAY (+First Month Fee Extra),,150,,,,1
+72,service,Govt Schemes,PMEGP,,500,,,,1
+73,service,Govt Schemes,PM Sva Nidhi,,250,,,,1
+74,service,Govt Schemes,PMG Disha,,250,,,,1
+75,service,Govt Schemes,PMG Disha,Colour Print with Lamination,50,,,,1
+76,service,Govt Schemes,PMG Disha,Photo Print with Lamination,80,,,,1
+77,service,Govt Schemes,Tele-Law,,150,,,,1
+78,service,Farmer,Farmer Registration,,200,,,,1
+79,service,Farmer,Kisan Credit Card Registration,,150,,,,1
+80,service,Employment,Employment,Government & Private Job,200,,,,1
+81,service,Education,Education,RTE Application,100,,,,1
+82,service,Scholarship,Scholarship,Pre- Renewal,60,,,,1
+83,service,Scholarship,Scholarship,Pre-New,120,,,,1
+84,service,Scholarship,Scholarship,Post- Renewal,150,,,,1
+85,service,Scholarship,Scholarship,Post-New,180,,,,1
+86,service,Education,Scholarship,CET/PGCET/NEET/JEE/CA Registration,250,,,,1
+87,service,Education,Scholarship,ITI/Diploma/College Admission,150,,,,1
+88,service,Recharge,Recharge,Mobile Pre-Paid,0,No Charges,,,1
+89,service,Recharge,Recharge,Mobile Post-Paid,20,,,,1
+90,service,Recharge,Recharge,TV Recharge,20,,,,1
+91,service,Recharge,Recharge,LPG Gas Booking & Payment,20,,,,1
+92,service,Recharge,Recharge,Electricity Bill,10,,,,1
+93,service,Recharge,Recharge,Canara Death Claim,100,,,,1
+94,service,CIBIL,CIBIL Report,,200,price for pdf - print extra,,,1
