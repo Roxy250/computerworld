@@ -11,6 +11,8 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -21,6 +23,7 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -35,9 +38,11 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.Button
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.TabRow
 import androidx.compose.material3.Text
@@ -64,6 +69,7 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.computerworld.app.R
 import com.computerworld.app.core.formatDateTime
+import com.computerworld.app.core.formatRupees
 import com.computerworld.app.core.ui.rememberScanAction
 import com.computerworld.app.data.local.ItemEntity
 import com.computerworld.app.sync.SyncInfo
@@ -75,6 +81,7 @@ fun PriceListScreen(
     announcement: String,
     onOpenSettings: () -> Unit,
     onOpenLogin: () -> Unit,
+    onOpenCart: () -> Unit,
     viewModel: PriceListViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -86,6 +93,8 @@ fun PriceListScreen(
 
     val msgSaved = stringResource(R.string.msg_saved)
     val msgScanFailed = stringResource(R.string.msg_scan_failed)
+    val msgCartFull = stringResource(R.string.msg_cart_full)
+    val msgNeedLogin = stringResource(R.string.msg_need_login_bill)
 
     val scan = rememberScanAction(
         onResult = { viewModel.onBarcodeScanned(it) },
@@ -102,6 +111,12 @@ fun PriceListScreen(
                         context.getString(R.string.msg_barcode_not_found, event.code)
                     )
                 PriceListEvent.ScanFailed -> snackbarHostState.showSnackbar(msgScanFailed)
+                is PriceListEvent.AddedToCart -> {
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    snackbarHostState.showSnackbar(context.getString(R.string.msg_added_to_cart, event.name))
+                }
+                PriceListEvent.CartFull -> snackbarHostState.showSnackbar(msgCartFull)
+                PriceListEvent.NeedLogin -> snackbarHostState.showSnackbar(msgNeedLogin)
                 PriceListEvent.EditSaved -> {
                     editing = null
                     snackbarHostState.showSnackbar(msgSaved)
@@ -151,7 +166,12 @@ fun PriceListScreen(
                 }
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) }
+        snackbarHost = { SnackbarHost(snackbarHostState) },
+        bottomBar = {
+            if (state.access.canBill && state.cartCount > 0) {
+                CartBar(count = state.cartCount, totalPaise = state.cartTotalPaise, onOpen = onOpenCart)
+            }
+        }
     ) { padding ->
         Column(modifier = Modifier.padding(padding).fillMaxSize()) {
 
@@ -233,11 +253,17 @@ fun PriceListScreen(
                 EmptyState(state)
             } else {
                 val canEdit = state.access.canEdit
+                val canBill = state.access.canBill
                 LazyColumn(modifier = Modifier.fillMaxSize()) {
                     items(state.rows, key = { it.item.id }, contentType = { "item" }) { row ->
                         ItemListRow(
                             row = row,
-                            onClick = if (canEdit) ({ editing = row.item }) else null
+                            onClick = when {
+                                canBill -> ({ viewModel.onAddToCart(row.item) })
+                                canEdit -> ({ editing = row.item })
+                                else -> null
+                            },
+                            onEdit = if (canBill && canEdit) ({ editing = row.item }) else null
                         )
                     }
                 }
@@ -329,7 +355,7 @@ private fun EmptyState(state: PriceListUiState) {
 }
 
 @Composable
-private fun ItemListRow(row: UiItem, onClick: (() -> Unit)?) {
+private fun ItemListRow(row: UiItem, onClick: (() -> Unit)?, onEdit: (() -> Unit)?) {
     val item = row.item
     Column {
         Row(
@@ -376,7 +402,41 @@ private fun ItemListRow(row: UiItem, onClick: (() -> Unit)?) {
                     }
                 }
             }
+            if (onEdit != null) {
+                IconButton(onClick = onEdit, modifier = Modifier.size(40.dp)) {
+                    Icon(Icons.Default.Edit, contentDescription = stringResource(R.string.cd_edit_item))
+                }
+            }
         }
         HorizontalDivider()
+    }
+}
+
+@Composable
+private fun CartBar(count: Int, totalPaise: Long, onOpen: () -> Unit) {
+    Surface(tonalElevation = 3.dp, shadowElevation = 6.dp) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .navigationBarsPadding()
+                .padding(horizontal = 16.dp, vertical = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    stringResource(R.string.cart_items_count, count),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+                Text(
+                    formatRupees(totalPaise),
+                    style = MaterialTheme.typography.titleLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            }
+            Button(onClick = onOpen, modifier = Modifier.height(48.dp)) {
+                Text(stringResource(R.string.button_view_bill))
+            }
+        }
     }
 }

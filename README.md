@@ -1,4 +1,4 @@
-# Computer World v0.2
+# Computer World v0.3
 
 Open this folder in Android Studio (JDK 17), let Gradle sync, then fill in `core/Config.kt`.
 NOTE: if you had edited Config.kt before, copy your own links into the new Config.kt (the key.json link is already filled in).
@@ -9,6 +9,18 @@ NOTE: if you had edited Config.kt before, copy your own links into the new Confi
 - Barcode scanner (Google's scanner, no camera permission).
 - Login: first-time Admin setup, Manager and Staff users, PIN, lockout after 5 wrong tries, auto logout when idle, permissions, activity log.
 - Anyone can view prices without login. Changing a price or barcode needs login and permission, and needs internet.
+
+## What is new in v0.3 (billing)
+- Log in, then **tap any item** in the price list to add it to the bill. A bar at the bottom shows the count and total; tap **View bill**. The pencil icon (Manager/Admin) still edits price or barcode.
+- Bill screen: change quantity with − and +, tap a price to change it, add an extra charge (e.g. extra print), customer name and phone, discount (only if permitted), payment: Cash, UPI, or Split/Credit (any amount not paid becomes "due" and needs a customer name).
+- Staff can change a price only within the limit set by the Admin (Settings, Staff price change limit, default Rs 10). Beyond that a Manager/Admin must type their PIN. Items with no fixed price in the sheet can be priced freely.
+- Save bill gives a number like A261220-001 (series + date + counter). Admin can change the series per phone in Settings, so two phones never clash.
+- After saving: send the receipt as a PDF on WhatsApp (straight to the customer's chat if a phone number was entered), as a WhatsApp text message, or share the PDF in any app.
+- Settings, **Bills and daily summary**: totals for any day (cash, UPI, credit, services vs products, per staff). Staff see only their own bills; users with "See all bills and daily reports" see everyone's.
+- Admin can cancel a bill with a mandatory reason (permission "Cancel bills", off for Manager by default). Cancelled bills stay on record but are not counted in totals.
+- New permissions (Admin, Settings, Permissions): Create bills, Give discounts, Cancel bills, See all bills and daily reports.
+
+Notes: bills are stored on the phone that made them (no sync between phones yet). Stock is not reduced by sales yet (Phase 4). Uninstalling the app deletes the bills; backup comes in Phase 5.
 
 ## 1. Test speed correctly
 Debug builds are slow. For a fair speed test: Build > Select Build Variant > "release", then Run.

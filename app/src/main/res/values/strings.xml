@@ -181,4 +181,122 @@
     <!-- Activity log -->
     <string name="audit_title">Activity log</string>
     <string name="audit_empty">Nothing recorded yet.</string>
+
+    <!-- Phase 3: billing -->
+    <string name="perm_create_bills">Create bills</string>
+    <string name="perm_apply_discount">Give discounts</string>
+    <string name="perm_cancel_bills">Cancel bills</string>
+    <string name="perm_view_reports">See all bills and daily reports</string>
+
+    <string name="cd_edit_item">Edit price or barcode</string>
+    <string name="cd_remove_line">Remove from bill</string>
+    <string name="msg_added_to_cart">Added: %1$s</string>
+    <string name="msg_cart_full">The bill is full (60 lines, or 999 of one item).</string>
+    <string name="msg_need_login_bill">Please log in to make a bill.</string>
+    <string name="cart_items_count">%1$d item(s) on the bill</string>
+    <string name="button_view_bill">View bill</string>
+    <string name="button_save_bill">Save bill</string>
+    <string name="button_back_to_prices">Back to prices</string>
+    <string name="button_apply">Apply</string>
+    <string name="button_add">Add</string>
+
+    <string name="cart_title">Current bill</string>
+    <string name="cart_empty">The bill is empty. Go back and tap items to add them.</string>
+    <string name="cart_clear">Clear</string>
+    <string name="cart_clear_title">Clear this bill?</string>
+    <string name="cart_clear_text">All items on the bill will be removed.</string>
+    <string name="cart_add_extra">Add extra charge (e.g. extra print)</string>
+    <string name="cart_line_each">%1$s each</string>
+    <string name="cart_price_changed">Price changed (list price %1$s)</string>
+    <string name="cart_tap_price">Tap the price to change it</string>
+    <string name="cart_customer_name">Customer name</string>
+    <string name="cart_customer_phone">Customer phone (for WhatsApp)</string>
+    <string name="cart_discount_field">Discount (₹)</string>
+    <string name="cart_subtotal">Subtotal</string>
+    <string name="cart_discount_label">Discount</string>
+    <string name="cart_total">Total</string>
+
+    <string name="pay_title">Payment</string>
+    <string name="pay_cash">Cash</string>
+    <string name="pay_upi">UPI</string>
+    <string name="pay_split">Split / Credit</string>
+    <string name="pay_cash_amount">Cash received (₹)</string>
+    <string name="pay_upi_amount">UPI received (₹)</string>
+    <string name="pay_due">Due: %1$s</string>
+    <string name="pay_invalid">Check the amounts: cash plus UPI cannot be more than the total.</string>
+
+    <string name="override_title">Change price</string>
+    <string name="override_list">Price list: %1$s</string>
+    <string name="override_need_pin">This change is more than you may do alone. A Manager or Admin must enter their PIN.</string>
+    <string name="field_approver_pin">Manager / Admin PIN</string>
+    <string name="override_wrong_pin">Wrong PIN.</string>
+    <string name="override_blocked">Too many wrong PINs. Try again in 5 minutes.</string>
+    <string name="override_invalid">Enter a valid price.</string>
+    <string name="field_price">Price (₹)</string>
+    <string name="extra_title">Extra charge</string>
+    <string name="field_extra_name">Description</string>
+
+    <string name="bill_err_not_allowed">You are not allowed to do this. Please log in again.</string>
+    <string name="bill_err_empty">The bill is empty.</string>
+    <string name="bill_err_discount_not_allowed">You are not allowed to give discounts.</string>
+    <string name="bill_err_discount_high">The discount cannot be more than the subtotal.</string>
+    <string name="bill_err_price_not_approved">The price of %1$s needs a Manager PIN. Change it again.</string>
+    <string name="bill_err_item_unavailable">%1$s was removed from the price list. Remove it from the bill.</string>
+    <string name="bill_err_invalid_line">Check this line: %1$s</string>
+    <string name="bill_err_customer">Enter the customer\'s name when an amount is due.</string>
+    <string name="bill_err_phone">The phone number must have 10 to 15 digits.</string>
+    <string name="bill_err_save">Could not save the bill. Please try again.</string>
+
+    <string name="bill_title">Bill %1$s</string>
+    <string name="bill_not_found">This bill is not available.</string>
+    <string name="bill_cancelled_banner">CANCELLED</string>
+    <string name="bill_cancel_info">Cancelled by %1$s: %2$s</string>
+    <string name="bill_served_by">Served by: %1$s</string>
+    <string name="bill_customer">Customer: %1$s</string>
+    <string name="bill_phone">Phone: %1$s</string>
+    <string name="bill_paid_cash">Paid (cash)</string>
+    <string name="bill_paid_upi">Paid (UPI)</string>
+    <string name="bill_due">Due</string>
+    <string name="bill_caption">Bill %1$s, total %2$s. Thank you!</string>
+    <string name="share_whatsapp_pdf">Send PDF on WhatsApp</string>
+    <string name="share_whatsapp_text">Send as WhatsApp message</string>
+    <string name="share_other">Share PDF in another app</string>
+    <string name="share_failed">Could not open the share screen.</string>
+    <string name="pdf_failed">Could not create the receipt.</string>
+    <string name="bill_cancel_button">Cancel this bill</string>
+    <string name="cancel_dialog_title">Cancel bill</string>
+    <string name="field_cancel_reason">Reason (required)</string>
+    <string name="cancel_reason_short">Please write a reason (at least 3 letters).</string>
+    <string name="cancel_already">This bill is already cancelled.</string>
+    <string name="msg_bill_cancelled">Bill cancelled.</string>
+
+    <string name="day_title">Bills and daily summary</string>
+    <string name="day_prev">‹ Previous</string>
+    <string name="day_next">Next ›</string>
+    <string name="day_today">Go to today</string>
+    <string name="day_login">Please log in to see bills.</string>
+    <string name="day_own_only">Showing only your own bills.</string>
+    <string name="day_total">Total sales</string>
+    <string name="day_bills_count">Bills: %1$d</string>
+    <string name="day_cancelled">Cancelled bills: %1$d</string>
+    <string name="day_cash">Cash received</string>
+    <string name="day_upi">UPI received</string>
+    <string name="day_due">Credit / still due</string>
+    <string name="day_discounts">Discounts given</string>
+    <string name="day_services">Services</string>
+    <string name="day_products">Products</string>
+    <string name="day_extra">Extra charges</string>
+    <string name="day_split_note">Services, products and extras are shown before discount.</string>
+    <string name="day_by_user">By staff</string>
+    <string name="day_no_bills">No bills on this day.</string>
+    <string name="status_cancelled">Cancelled</string>
+
+    <string name="section_billing">Billing</string>
+    <string name="settings_day">Bills and daily summary</string>
+    <string name="settings_price_limit">Staff price change limit</string>
+    <string name="price_limit_value">Up to ₹%1$d up or down without a Manager PIN</string>
+    <string name="field_price_limit">Limit in rupees</string>
+    <string name="settings_bill_series">Bill number series</string>
+    <string name="bill_series_value">%1$s (bills look like %1$s261231-001)</string>
+    <string name="field_bill_series">1 to 3 letters or digits</string>
 </resources>

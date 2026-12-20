@@ -5,6 +5,9 @@ import androidx.lifecycle.viewModelScope
 import com.computerworld.app.auth.AuthManager
 import com.computerworld.app.auth.Permission
 import com.computerworld.app.auth.Session
+import com.computerworld.app.billing.AddResult
+import com.computerworld.app.billing.Cart
+import com.computerworld.app.billing.CartManager
 import com.computerworld.app.core.formatRupees
 import com.computerworld.app.data.edit.EditError
 import com.computerworld.app.data.edit.EditResult
@@ -57,6 +60,7 @@ data class Access(
     val canEditPrice: Boolean get() = Permission.EDIT_PRICES in permissions
     val canAssignBarcode: Boolean get() = Permission.ASSIGN_BARCODES in permissions
     val canEdit: Boolean get() = canEditPrice || canAssignBarcode
+    val canBill: Boolean get() = session != null && Permission.CREATE_BILLS in permissions
 }
 
 data class PriceListUiState(
@@ -68,7 +72,9 @@ data class PriceListUiState(
     val hasAnyItemsInTab: Boolean = false,
     val syncInfo: SyncInfo = SyncInfo(),
     val syncing: Boolean = false,
-    val access: Access = Access()
+    val access: Access = Access(),
+    val cartCount: Int = 0,
+    val cartTotalPaise: Long = 0
 )
 
 data class EditUi(
@@ -82,6 +88,9 @@ sealed interface PriceListEvent {
     data class BarcodeNotFound(val code: String) : PriceListEvent
     data object EditSaved : PriceListEvent
     data object ScanFailed : PriceListEvent
+    data class AddedToCart(val name: String) : PriceListEvent
+    data object CartFull : PriceListEvent
+    data object NeedLogin : PriceListEvent
 }
 
 private data class Filters(
@@ -90,13 +99,14 @@ private data class Filters(
     val scope: Scope = Scope.All
 )
 
-private data class Meta(val info: SyncInfo, val syncing: Boolean, val access: Access)
+private data class Meta(val info: SyncInfo, val syncing: Boolean, val access: Access, val cart: Cart)
 
 @HiltViewModel
 class PriceListViewModel @Inject constructor(
     private val itemDao: ItemDao,
     private val syncRepository: SyncRepository,
     private val editRepository: ItemEditRepository,
+    private val cartManager: CartManager,
     syncStateStore: SyncStateStore,
     auth: AuthManager
 ) : ViewModel() {
@@ -127,9 +137,10 @@ class PriceListViewModel @Inject constructor(
         syncStateStore.info,
         syncRepository.isSyncing,
         auth.session,
-        auth.permissions
-    ) { info, syncing, session, permissions ->
-        Meta(info, syncing, Access(session, permissions))
+        auth.permissions,
+        cartManager.cart
+    ) { info, syncing, session, permissions, cart ->
+        Meta(info, syncing, Access(session, permissions), cart)
     }
 
     val uiState: StateFlow<PriceListUiState> = combine(allRows, filters, meta) { rows, f, m ->
@@ -165,7 +176,9 @@ class PriceListViewModel @Inject constructor(
             hasAnyItemsInTab = inTab.isNotEmpty(),
             syncInfo = m.info,
             syncing = m.syncing,
-            access = m.access
+            access = m.access,
+            cartCount = if (m.access.canBill) m.cart.itemCount else 0,
+            cartTotalPaise = m.cart.totalPaise
         )
     }
 
@@ -214,6 +227,16 @@ class PriceListViewModel @Inject constructor(
                 is EditResult.Failure -> {
                     _editUi.value = EditUi(error = result.error, detail = result.detail)
                 }
+            }
+        }
+    }
+
+    fun onAddToCart(item: ItemEntity) {
+        viewModelScope.launch {
+            when (cartManager.addItem(item)) {
+                AddResult.Added -> events.send(PriceListEvent.AddedToCart(item.name))
+                AddResult.TooMany -> events.send(PriceListEvent.CartFull)
+                AddResult.NoAccess -> events.send(PriceListEvent.NeedLogin)
             }
         }
     }

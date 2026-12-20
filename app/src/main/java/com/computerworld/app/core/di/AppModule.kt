@@ -4,8 +4,10 @@ import android.content.Context
 import androidx.room.Room
 import com.computerworld.app.data.local.AppDatabase
 import com.computerworld.app.data.local.AuditDao
+import com.computerworld.app.data.local.BillDao
 import com.computerworld.app.data.local.ItemDao
 import com.computerworld.app.data.local.MIGRATION_1_2
+import com.computerworld.app.data.local.MIGRATION_2_3
 import com.computerworld.app.data.local.PermissionDao
 import com.computerworld.app.data.local.UserDao
 import dagger.Module
@@ -25,7 +27,7 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "computerworld.db")
-            .addMigrations(MIGRATION_1_2)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3)
             .build()
 
     @Provides
@@ -39,6 +41,9 @@ object AppModule {
 
     @Provides
     fun provideAuditDao(db: AppDatabase): AuditDao = db.auditDao()
+
+    @Provides
+    fun provideBillDao(db: AppDatabase): BillDao = db.billDao()
 
     @Provides
     @Singleton

@@ -8,11 +8,11 @@ import java.net.URLEncoder
 object Config {
 
     /** Published-to-web CSV link of the "items" tab (used when SCRIPT_URL is not set). */
-    const val ITEMS_CSV_URL =
+    const val ITEMS_CSV_URL = 
         "https://docs.google.com/spreadsheets/d/e/2PACX-1vQuJJN6WYHLdbrfH1XGVvutUV8wx09cGzDKzhNN5MBHoNYzom2hY6pH2mWP69H9OWawkcH1D_xUCYPS/pub?gid=885478742&single=true&output=csv"
 
     /** Published-to-web CSV link of the "meta" tab (used when SCRIPT_URL is not set). */
-    const val META_CSV_URL =
+    const val META_CSV_URL = 
         "https://docs.google.com/spreadsheets/d/e/2PACX-1vQuJJN6WYHLdbrfH1XGVvutUV8wx09cGzDKzhNN5MBHoNYzom2hY6pH2mWP69H9OWawkcH1D_xUCYPS/pub?gid=2129661088&single=true&output=csv"
 
     /** Direct-download link of key.json, e.g. https://drive.google.com/uc?export=download&id=FILE_ID */
@@ -29,7 +29,7 @@ object Config {
     const val SCRIPT_TOKEN = "PASTE_SCRIPT_TOKEN_HERE"
 
     /** Used on the "Access disabled" screen when key.json cannot be read. Include country code. */
-    const val FALLBACK_CONTACT = "7892637974"
+    const val FALLBACK_CONTACT = "+910000000000"
 
     /** Days the app keeps working offline after the last successful license check. */
     const val GRACE_DAYS = 14
@@ -43,7 +43,7 @@ object Config {
     fun isConfigured(url: String): Boolean = url.startsWith("https://") && !url.contains("PASTE_")
 
     fun scriptReady(): Boolean = isConfigured(SCRIPT_URL) &&
-            SCRIPT_TOKEN.isNotBlank() && !SCRIPT_TOKEN.contains("PASTE_")
+        SCRIPT_TOKEN.isNotBlank() && !SCRIPT_TOKEN.contains("PASTE_")
 
     /** URL for a read action of the Apps Script ("meta" or "items"). */
     fun scriptReadUrl(action: String): String =

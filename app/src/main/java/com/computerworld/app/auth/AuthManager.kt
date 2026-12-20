@@ -271,12 +271,66 @@ class AuthManager @Inject constructor(
         return UserOpResult.Ok
     }
 
+    suspend fun setPriceAdjustLimit(rupees: Int): UserOpResult {
+        val admin = adminSession() ?: return UserOpResult.Error(UserError.NOT_ALLOWED)
+        if (rupees < 0 || rupees > 10_000) return UserOpResult.Error(UserError.NOT_ALLOWED)
+        settings.setPriceAdjustLimitRupees(rupees)
+        audit.log(admin.displayName, "PRICE_LIMIT_CHANGED", "Staff limit Rs $rupees")
+        return UserOpResult.Ok
+    }
+
+    suspend fun setBillSeries(series: String): UserOpResult {
+        val admin = adminSession() ?: return UserOpResult.Error(UserError.NOT_ALLOWED)
+        val clean = series.trim().uppercase()
+        if (!Regex("^[A-Z0-9]{1,3}$").matches(clean)) return UserOpResult.Error(UserError.NOT_ALLOWED)
+        settings.setBillSeries(clean)
+        audit.log(admin.displayName, "BILL_SERIES_CHANGED", clean)
+        return UserOpResult.Ok
+    }
+
     suspend fun setPermission(role: Role, permission: Permission, allowed: Boolean): UserOpResult {
         val admin = adminSession() ?: return UserOpResult.Error(UserError.NOT_ALLOWED)
         if (role == Role.ADMIN) return UserOpResult.Error(UserError.NOT_ALLOWED)
         permissionDao.upsert(RolePermissionEntity(role.name, permission.name, allowed))
         audit.log(admin.displayName, "PERMISSION_CHANGED", "${role.name} ${permission.name} = $allowed")
         return UserOpResult.Ok
+    }
+
+    // ---------------------------------------------------------------- manager approval
+
+    sealed interface ApprovalResult {
+        data class Approved(val by: String) : ApprovalResult
+        data object Wrong : ApprovalResult
+        data object Blocked : ApprovalResult
+    }
+
+    @Volatile private var approverFails = 0
+    @Volatile private var approverBlockedUntil = 0L
+
+    /**
+     * Checks a Manager or Admin PIN (for example to approve a price change beyond the Staff limit).
+     * Five wrong tries block approvals for 5 minutes.
+     */
+    suspend fun verifyApproverPin(pin: String): ApprovalResult = withContext(Dispatchers.Default) {
+        val now = System.currentTimeMillis()
+        if (approverBlockedUntil > now) return@withContext ApprovalResult.Blocked
+        val match = userDao.approvers().firstOrNull { PasswordHasher.verify(pin, it.pinHash) }
+        if (match != null) {
+            approverFails = 0
+            ApprovalResult.Approved(match.displayName)
+        } else {
+            approverFails++
+            val who = _session.value?.displayName ?: "-"
+            if (approverFails >= MAX_ATTEMPTS) {
+                approverFails = 0
+                approverBlockedUntil = now + LOCK_MS
+                audit.log(who, "APPROVAL_BLOCKED", "Too many wrong approver PINs")
+                ApprovalResult.Blocked
+            } else {
+                audit.log(who, "APPROVAL_FAILED", "Wrong approver PIN")
+                ApprovalResult.Wrong
+            }
+        }
     }
 
     // ---------------------------------------------------------------- own PIN

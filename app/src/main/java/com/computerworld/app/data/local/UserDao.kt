@@ -21,6 +21,9 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE username = :username")
     suspend fun byUsername(username: String): UserEntity?
 
+    @Query("SELECT * FROM users WHERE active = 1 AND role IN ('ADMIN', 'MANAGER') AND pinHash != ''")
+    suspend fun approvers(): List<UserEntity>
+
     @Insert
     suspend fun insert(user: UserEntity): Long
 

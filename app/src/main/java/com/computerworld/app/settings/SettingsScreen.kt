@@ -76,6 +76,25 @@ class SettingsViewModel @Inject constructor(
     val autoLockMinutes: StateFlow<Int> = settings.autoLockMinutes
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsStore.DEFAULT_AUTO_LOCK_MINUTES)
 
+    val priceLimit: StateFlow<Int> = settings.priceAdjustLimitRupees
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsStore.DEFAULT_PRICE_LIMIT_RUPEES)
+
+    val billSeries: StateFlow<String> = settings.billSeries
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SettingsStore.DEFAULT_BILL_SERIES)
+
+    fun setPriceLimit(text: String, onResult: (UserOpResult) -> Unit) {
+        val rupees = text.trim().toIntOrNull()
+        if (rupees == null) {
+            onResult(UserOpResult.Error(UserError.NOT_ALLOWED))
+            return
+        }
+        viewModelScope.launch { onResult(auth.setPriceAdjustLimit(rupees)) }
+    }
+
+    fun setBillSeries(text: String, onResult: (UserOpResult) -> Unit) {
+        viewModelScope.launch { onResult(auth.setBillSeries(text)) }
+    }
+
     fun logout() = auth.logout()
 
     fun setAutoLock(minutes: Int) {
@@ -95,11 +114,16 @@ fun SettingsScreen(
     onOpenPermissions: () -> Unit,
     onOpenAudit: () -> Unit,
     onOpenSyncInfo: () -> Unit,
+    onOpenDay: () -> Unit,
     viewModel: SettingsViewModel = hiltViewModel()
 ) {
     val session by viewModel.session.collectAsStateWithLifecycle()
     val permissions by viewModel.permissions.collectAsStateWithLifecycle()
     val autoLock by viewModel.autoLockMinutes.collectAsStateWithLifecycle()
+    val priceLimit by viewModel.priceLimit.collectAsStateWithLifecycle()
+    val billSeries by viewModel.billSeries.collectAsStateWithLifecycle()
+    var showLimitDialog by remember { mutableStateOf(false) }
+    var showSeriesDialog by remember { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showPinDialog by remember { mutableStateOf(false) }
@@ -160,6 +184,11 @@ fun SettingsScreen(
                 ) { Text(stringResource(R.string.button_logout)) }
             }
 
+            if (s != null && (Permission.CREATE_BILLS in permissions || Permission.VIEW_REPORTS in permissions)) {
+                SectionTitle(stringResource(R.string.section_billing))
+                SettingsRow(stringResource(R.string.settings_day), onOpenDay)
+            }
+
             if (s?.role == Role.ADMIN) {
                 SectionTitle(stringResource(R.string.section_admin))
                 SettingsRow(stringResource(R.string.settings_users), onOpenUsers)
@@ -168,6 +197,16 @@ fun SettingsScreen(
                     stringResource(R.string.settings_auto_lock),
                     onClick = { showLockDialog = true },
                     subtitle = lockText(autoLock)
+                )
+                SettingsRow(
+                    stringResource(R.string.settings_price_limit),
+                    onClick = { showLimitDialog = true },
+                    subtitle = stringResource(R.string.price_limit_value, priceLimit)
+                )
+                SettingsRow(
+                    stringResource(R.string.settings_bill_series),
+                    onClick = { showSeriesDialog = true },
+                    subtitle = stringResource(R.string.bill_series_value, billSeries)
                 )
             }
             if (Permission.VIEW_AUDIT_LOG in permissions) {
@@ -189,6 +228,36 @@ fun SettingsScreen(
                         scope.launch { snackbar.showSnackbar(pinChanged) }
                     }
                     onResult(result)
+                }
+            }
+        )
+    }
+    if (showLimitDialog) {
+        SimpleInputDialog(
+            title = stringResource(R.string.settings_price_limit),
+            label = stringResource(R.string.field_price_limit),
+            initial = priceLimit.toString(),
+            keyboardType = KeyboardType.Number,
+            onDismiss = { showLimitDialog = false },
+            onSubmit = { text, onResult ->
+                viewModel.setPriceLimit(text) { r ->
+                    if (r == UserOpResult.Ok) showLimitDialog = false
+                    onResult(r)
+                }
+            }
+        )
+    }
+    if (showSeriesDialog) {
+        SimpleInputDialog(
+            title = stringResource(R.string.settings_bill_series),
+            label = stringResource(R.string.field_bill_series),
+            initial = billSeries,
+            keyboardType = KeyboardType.Ascii,
+            onDismiss = { showSeriesDialog = false },
+            onSubmit = { text, onResult ->
+                viewModel.setBillSeries(text) { r ->
+                    if (r == UserOpResult.Ok) showSeriesDialog = false
+                    onResult(r)
                 }
             }
         )
@@ -306,6 +375,45 @@ private fun ChangePinDialog(
             TextButton(onClick = {
                 error = null
                 onSubmit(password, pin) { result ->
+                    if (result is UserOpResult.Error) error = result.error
+                }
+            }) { Text(stringResource(R.string.button_save)) }
+        },
+        dismissButton = { TextButton(onClick = onDismiss) { Text(stringResource(R.string.button_cancel)) } }
+    )
+}
+
+@Composable
+private fun SimpleInputDialog(
+    title: String,
+    label: String,
+    initial: String,
+    keyboardType: KeyboardType,
+    onDismiss: () -> Unit,
+    onSubmit: (String, (UserOpResult) -> Unit) -> Unit
+) {
+    var text by remember { mutableStateOf(initial) }
+    var error by remember { mutableStateOf<UserError?>(null) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                OutlinedTextField(
+                    value = text,
+                    onValueChange = { text = it.take(8); error = null },
+                    label = { Text(label) },
+                    singleLine = true,
+                    keyboardOptions = KeyboardOptions(keyboardType = keyboardType),
+                    modifier = Modifier.fillMaxWidth()
+                )
+                error?.let { Text(userErrorText(it), color = MaterialTheme.colorScheme.error) }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                error = null
+                onSubmit(text) { result ->
                     if (result is UserOpResult.Error) error = result.error
                 }
             }) { Text(stringResource(R.string.button_save)) }

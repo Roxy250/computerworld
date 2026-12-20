@@ -10,9 +10,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         ItemEntity::class,
         UserEntity::class,
         RolePermissionEntity::class,
-        AuditEntity::class
+        AuditEntity::class,
+        BillEntity::class,
+        BillLineEntity::class,
+        BillCounterEntity::class
     ],
-    version = 2,
+    version = 3,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -20,6 +23,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun userDao(): UserDao
     abstract fun permissionDao(): PermissionDao
     abstract fun auditDao(): AuditDao
+    abstract fun billDao(): BillDao
 }
 
 /** v1 -> v2: barcode column, users, permissions, audit log; favorites removed. */
@@ -55,6 +59,54 @@ val MIGRATION_1_2 = object : Migration(1, 2) {
                 "actor TEXT NOT NULL, " +
                 "action TEXT NOT NULL, " +
                 "details TEXT NOT NULL)"
+        )
+    }
+}
+
+/** v2 -> v3: bills, bill lines and bill number counters. */
+val MIGRATION_2_3 = object : Migration(2, 3) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS bills (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "billNumber TEXT NOT NULL, " +
+                "createdAt INTEGER NOT NULL, " +
+                "userId INTEGER NOT NULL, " +
+                "userName TEXT NOT NULL, " +
+                "customerName TEXT NOT NULL, " +
+                "customerPhone TEXT NOT NULL, " +
+                "subtotalPaise INTEGER NOT NULL, " +
+                "discountPaise INTEGER NOT NULL, " +
+                "totalPaise INTEGER NOT NULL, " +
+                "paidCashPaise INTEGER NOT NULL, " +
+                "paidUpiPaise INTEGER NOT NULL, " +
+                "duePaise INTEGER NOT NULL, " +
+                "status TEXT NOT NULL, " +
+                "cancelReason TEXT NOT NULL, " +
+                "cancelledAt INTEGER NOT NULL, " +
+                "cancelledBy TEXT NOT NULL)"
+        )
+        db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_bills_billNumber ON bills (billNumber)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_bills_createdAt ON bills (createdAt)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS bill_lines (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "billId INTEGER NOT NULL, " +
+                "itemId INTEGER NOT NULL, " +
+                "itemType TEXT NOT NULL, " +
+                "category TEXT NOT NULL, " +
+                "name TEXT NOT NULL, " +
+                "details TEXT NOT NULL, " +
+                "qty INTEGER NOT NULL, " +
+                "unitPaise INTEGER NOT NULL, " +
+                "listPaise INTEGER NOT NULL, " +
+                "lineTotalPaise INTEGER NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_bill_lines_billId ON bill_lines (billId)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS bill_counters (" +
+                "counterKey TEXT PRIMARY KEY NOT NULL, " +
+                "lastNumber INTEGER NOT NULL)"
         )
     }
 }

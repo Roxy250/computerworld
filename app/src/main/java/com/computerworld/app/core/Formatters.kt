@@ -28,3 +28,9 @@ fun formatDateTime(millis: Long): String {
     val fmt = DateFormat.getDateTimeInstance(DateFormat.MEDIUM, DateFormat.SHORT)
     return fmt.format(Date(millis))
 }
+
+fun formatDate(millis: Long): String =
+    DateFormat.getDateInstance(DateFormat.LONG).format(Date(millis))
+
+fun formatTime(millis: Long): String =
+    DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(millis))

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Receipt PDFs are written here and shared through the FileProvider -->
+    <cache-path name="receipts" path="receipts/" />
+</paths>

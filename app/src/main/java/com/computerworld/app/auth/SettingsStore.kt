@@ -6,6 +6,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.Flow
@@ -28,11 +29,34 @@ class SettingsStore @Inject constructor(
         .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
         .map { it[autoLockKey] ?: DEFAULT_AUTO_LOCK_MINUTES }
 
+    private val priceLimitKey = intPreferencesKey("price_adjust_limit_rupees")
+    private val seriesKey = stringPreferencesKey("bill_series")
+
+    /** How many rupees a Staff user may change a line price by without a Manager PIN. */
+    val priceAdjustLimitRupees: Flow<Int> = context.appSettingsStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { it[priceLimitKey] ?: DEFAULT_PRICE_LIMIT_RUPEES }
+
+    /** Letters at the start of every bill number of this phone (keeps phones from clashing). */
+    val billSeries: Flow<String> = context.appSettingsStore.data
+        .catch { e -> if (e is IOException) emit(emptyPreferences()) else throw e }
+        .map { it[seriesKey] ?: DEFAULT_BILL_SERIES }
+
+    suspend fun setPriceAdjustLimitRupees(rupees: Int) {
+        context.appSettingsStore.edit { it[priceLimitKey] = rupees }
+    }
+
+    suspend fun setBillSeries(series: String) {
+        context.appSettingsStore.edit { it[seriesKey] = series }
+    }
+
     suspend fun setAutoLockMinutes(minutes: Int) {
         context.appSettingsStore.edit { it[autoLockKey] = minutes }
     }
 
     companion object {
         const val DEFAULT_AUTO_LOCK_MINUTES = 5
+        const val DEFAULT_PRICE_LIMIT_RUPEES = 10
+        const val DEFAULT_BILL_SERIES = "A"
     }
 }

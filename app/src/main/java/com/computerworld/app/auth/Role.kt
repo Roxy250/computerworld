@@ -9,7 +9,11 @@ enum class Role { ADMIN, MANAGER, STAFF }
 enum class Permission(private val defaultManager: Boolean, private val defaultStaff: Boolean) {
     EDIT_PRICES(true, false),
     ASSIGN_BARCODES(true, false),
-    VIEW_AUDIT_LOG(false, false);
+    VIEW_AUDIT_LOG(false, false),
+    CREATE_BILLS(true, true),
+    APPLY_DISCOUNT(true, false),
+    CANCEL_BILLS(false, false),
+    VIEW_REPORTS(true, false);
 
     fun defaultFor(role: Role): Boolean = when (role) {
         Role.ADMIN -> true

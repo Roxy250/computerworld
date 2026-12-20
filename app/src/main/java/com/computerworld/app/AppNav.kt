@@ -4,6 +4,11 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
+import androidx.navigation.NavType
+import androidx.navigation.navArgument
+import com.computerworld.app.billing.BillScreen
+import com.computerworld.app.billing.CartScreen
+import com.computerworld.app.billing.DayScreen
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -28,6 +33,10 @@ private object Routes {
     const val USERS = "users"
     const val PERMISSIONS = "permissions"
     const val AUDIT = "audit"
+    const val CART = "cart"
+    const val DAY = "day"
+    const val BILL = "bill/{billId}"
+    fun bill(id: Long) = "bill/$id"
 }
 
 /** License gate: nothing else is reachable unless the license check allows it. */
@@ -55,7 +64,8 @@ private fun AppNavHost(announcement: String) {
             PriceListScreen(
                 announcement = announcement,
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
-                onOpenLogin = { nav.navigate(Routes.LOGIN) }
+                onOpenLogin = { nav.navigate(Routes.LOGIN) },
+                onOpenCart = { nav.navigate(Routes.CART) }
             )
         }
         composable(Routes.SETTINGS) {
@@ -65,7 +75,8 @@ private fun AppNavHost(announcement: String) {
                 onOpenUsers = { nav.navigate(Routes.USERS) },
                 onOpenPermissions = { nav.navigate(Routes.PERMISSIONS) },
                 onOpenAudit = { nav.navigate(Routes.AUDIT) },
-                onOpenSyncInfo = { nav.navigate(Routes.SYNC_INFO) }
+                onOpenSyncInfo = { nav.navigate(Routes.SYNC_INFO) },
+                onOpenDay = { nav.navigate(Routes.DAY) }
             )
         }
         composable(Routes.SYNC_INFO) {
@@ -88,5 +99,27 @@ private fun AppNavHost(announcement: String) {
         composable(Routes.USERS) { UsersScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.PERMISSIONS) { PermissionsScreen(onBack = { nav.popBackStack() }) }
         composable(Routes.AUDIT) { AuditScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.CART) {
+            CartScreen(
+                onBack = { nav.popBackStack() },
+                onSaved = { id ->
+                    nav.navigate(Routes.bill(id)) {
+                        popUpTo(Routes.CART) { inclusive = true }
+                    }
+                }
+            )
+        }
+        composable(Routes.DAY) {
+            DayScreen(
+                onBack = { nav.popBackStack() },
+                onOpenBill = { id -> nav.navigate(Routes.bill(id)) }
+            )
+        }
+        composable(
+            Routes.BILL,
+            arguments = listOf(navArgument("billId") { type = NavType.LongType })
+        ) {
+            BillScreen(onBack = { nav.popBackStack() })
+        }
     }
 }
