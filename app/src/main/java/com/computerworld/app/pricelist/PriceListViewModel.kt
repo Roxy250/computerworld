@@ -8,6 +8,7 @@ import com.computerworld.app.auth.Session
 import com.computerworld.app.billing.AddResult
 import com.computerworld.app.billing.Cart
 import com.computerworld.app.billing.CartManager
+import com.computerworld.app.checklist.ChecklistRepository
 import com.computerworld.app.core.formatRupees
 import com.computerworld.app.data.edit.EditError
 import com.computerworld.app.data.edit.EditResult
@@ -107,6 +108,7 @@ class PriceListViewModel @Inject constructor(
     private val syncRepository: SyncRepository,
     private val editRepository: ItemEditRepository,
     private val cartManager: CartManager,
+    private val checklistRepository: ChecklistRepository,
     syncStateStore: SyncStateStore,
     auth: AuthManager
 ) : ViewModel() {
@@ -240,6 +242,8 @@ class PriceListViewModel @Inject constructor(
             }
         }
     }
+
+    fun checklistFor(category: String): List<String> = checklistRepository.forCategory(category)
 
     fun onScanFailed() {
         viewModelScope.launch { events.send(PriceListEvent.ScanFailed) }

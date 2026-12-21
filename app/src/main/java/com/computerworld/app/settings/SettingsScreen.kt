@@ -110,7 +110,7 @@ class SettingsViewModel @Inject constructor(
 fun SettingsScreen(
     onBack: () -> Unit,
     onLogin: () -> Unit,
-    onOpenUsers: () -> Unit,
+    onOpenUsers: () -> Unit,        
     onOpenPermissions: () -> Unit,
     onOpenAudit: () -> Unit,
     onOpenSyncInfo: () -> Unit,

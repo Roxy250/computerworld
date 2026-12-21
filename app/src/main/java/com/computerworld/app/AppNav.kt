@@ -9,6 +9,9 @@ import androidx.navigation.navArgument
 import com.computerworld.app.billing.BillScreen
 import com.computerworld.app.billing.CartScreen
 import com.computerworld.app.billing.DayScreen
+import com.computerworld.app.customers.CustomerDetailScreen
+import com.computerworld.app.customers.CustomersScreen
+import com.computerworld.app.tracker.ApplicationsScreen
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
@@ -37,6 +40,10 @@ private object Routes {
     const val DAY = "day"
     const val BILL = "bill/{billId}"
     fun bill(id: Long) = "bill/$id"
+    const val CUSTOMERS = "customers"
+    const val CUSTOMER = "customer/{customerId}"
+    fun customer(id: Long) = "customer/$id"
+    const val APPLICATIONS = "applications"
 }
 
 /** License gate: nothing else is reachable unless the license check allows it. */
@@ -65,7 +72,10 @@ private fun AppNavHost(announcement: String) {
                 announcement = announcement,
                 onOpenSettings = { nav.navigate(Routes.SETTINGS) },
                 onOpenLogin = { nav.navigate(Routes.LOGIN) },
-                onOpenCart = { nav.navigate(Routes.CART) }
+                onOpenCart = { nav.navigate(Routes.CART) },
+                onOpenCustomers = { nav.navigate(Routes.CUSTOMERS) },
+                onOpenApplications = { nav.navigate(Routes.APPLICATIONS) },
+                onOpenDay = { nav.navigate(Routes.DAY) }
             )
         }
         composable(Routes.SETTINGS) {
@@ -120,6 +130,24 @@ private fun AppNavHost(announcement: String) {
             arguments = listOf(navArgument("billId") { type = NavType.LongType })
         ) {
             BillScreen(onBack = { nav.popBackStack() })
+        }
+        composable(Routes.CUSTOMERS) {
+            CustomersScreen(
+                onBack = { nav.popBackStack() },
+                onOpenCustomer = { id -> nav.navigate(Routes.customer(id)) }
+            )
+        }
+        composable(
+            Routes.CUSTOMER,
+            arguments = listOf(navArgument("customerId") { type = NavType.LongType })
+        ) {
+            CustomerDetailScreen(
+                onBack = { nav.popBackStack() },
+                onOpenBill = { id -> nav.navigate(Routes.bill(id)) }
+            )
+        }
+        composable(Routes.APPLICATIONS) {
+            ApplicationsScreen(onBack = { nav.popBackStack() })
         }
     }
 }

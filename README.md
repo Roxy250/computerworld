@@ -1,4 +1,4 @@
-# Computer World v0.3
+# Computer World v0.4
 
 Open this folder in Android Studio (JDK 17), let Gradle sync, then fill in `core/Config.kt`.
 NOTE: if you had edited Config.kt before, copy your own links into the new Config.kt (the key.json link is already filled in).
@@ -9,6 +9,15 @@ NOTE: if you had edited Config.kt before, copy your own links into the new Confi
 - Barcode scanner (Google's scanner, no camera permission).
 - Login: first-time Admin setup, Manager and Staff users, PIN, lockout after 5 wrong tries, auto logout when idle, permissions, activity log.
 - Anyone can view prices without login. Changing a price or barcode needs login and permission, and needs internet.
+
+## What is new in v0.4
+- **Home grid:** the Services tab opens on category tiles. Put logo PNGs named `cat_<category>.png` (for example `cat_aadhaar.png`, `cat_pan_card.png`) in `app/src/main/res/drawable-nodpi/`; tiles without a logo show the initials.
+- **Menu (three dots, after login):** Customers and dues, Applications, Bills and daily summary.
+- **Customers and credit ledger:** customers are created automatically from bills (same phone = same customer). A bill with an unpaid amount adds to their balance; "Receive payment" reduces it (cash or UPI, never more than the balance). WhatsApp reminder button. A wrongly entered payment can be cancelled with a reason (needs the "Cancel bills" permission). Money received on a day shows in the daily summary as "Dues collected".
+- **Application tracker:** add from the Applications screen or with "Track an application" on a bill. Statuses: Applied, Processing, Ready, Delivered, Rejected. Reference number, expected date (overdue shows in red) and a WhatsApp message to the customer that matches the status. Plain 12-digit numbers are refused as references so Aadhaar numbers are never stored by mistake.
+- **Document checklist:** inside a category, tap "Documents" for a tick-off list that can be sent on WhatsApp. The lists are in `app/src/main/assets/doc_checklists.txt` (format `Category|Document`). They are a general guide, so edit them to match your own experience.
+- New permissions: See customers, Receive payments, Track applications (on for Manager and Staff by default).
+- Only names, phones and reference numbers are stored. No Aadhaar numbers or documents.
 
 ## What is new in v0.3 (billing)
 - Log in, then **tap any item** in the price list to add it to the bill. A bar at the bottom shows the count and total; tap **View bill**. The pencil icon (Manager/Admin) still edits price or barcode.

@@ -34,3 +34,6 @@ fun formatDate(millis: Long): String =
 
 fun formatTime(millis: Long): String =
     DateFormat.getTimeInstance(DateFormat.SHORT).format(Date(millis))
+
+fun formatDateShort(millis: Long): String =
+    DateFormat.getDateInstance(DateFormat.MEDIUM).format(Date(millis))

@@ -1,5 +1,6 @@
 package com.computerworld.app.data.local
 
+import androidx.room.ColumnInfo
 import androidx.room.Entity
 import androidx.room.Index
 import androidx.room.PrimaryKey
@@ -31,7 +32,9 @@ data class BillEntity(
     val status: String,
     val cancelReason: String,
     val cancelledAt: Long,
-    val cancelledBy: String
+    val cancelledBy: String,
+    /** Link to the customers table (0 = walk-in customer without a name or phone). */
+    @ColumnInfo(defaultValue = "0") val customerId: Long = 0
 )
 
 @Entity(tableName = "bill_lines", indices = [Index(value = ["billId"])])

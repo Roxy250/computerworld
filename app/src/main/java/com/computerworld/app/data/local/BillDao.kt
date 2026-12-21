@@ -29,6 +29,9 @@ interface BillDao {
     )
     fun observeLinesBetween(start: Long, end: Long, userId: Long): Flow<List<BillLineEntity>>
 
+    @Query("SELECT * FROM bills WHERE customerId = :customerId ORDER BY createdAt DESC")
+    fun observeForCustomer(customerId: Long): Flow<List<BillEntity>>
+
     @Query("SELECT * FROM bills WHERE id = :id")
     suspend fun billById(id: Long): BillEntity?
 

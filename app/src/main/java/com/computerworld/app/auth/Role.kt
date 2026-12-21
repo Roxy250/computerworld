@@ -13,7 +13,10 @@ enum class Permission(private val defaultManager: Boolean, private val defaultSt
     CREATE_BILLS(true, true),
     APPLY_DISCOUNT(true, false),
     CANCEL_BILLS(false, false),
-    VIEW_REPORTS(true, false);
+    VIEW_REPORTS(true, false),
+    VIEW_CUSTOMERS(true, true),
+    COLLECT_PAYMENTS(true, true),
+    MANAGE_APPLICATIONS(true, true);
 
     fun defaultFor(role: Role): Boolean = when (role) {
         Role.ADMIN -> true

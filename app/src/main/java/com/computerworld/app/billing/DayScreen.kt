@@ -109,6 +109,10 @@ fun DayScreen(
                         StatRow(stringResource(R.string.day_cash), formatRupees(s.cashPaise))
                         StatRow(stringResource(R.string.day_upi), formatRupees(s.upiPaise))
                         StatRow(stringResource(R.string.day_due), formatRupees(s.duePaise))
+                        if (s.collectedCashPaise + s.collectedUpiPaise > 0) {
+                            StatRow(stringResource(R.string.day_collected_cash), formatRupees(s.collectedCashPaise))
+                            StatRow(stringResource(R.string.day_collected_upi), formatRupees(s.collectedUpiPaise))
+                        }
                         if (s.discountPaise > 0) {
                             StatRow(stringResource(R.string.day_discounts), formatRupees(s.discountPaise))
                         }

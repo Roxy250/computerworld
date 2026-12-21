@@ -48,6 +48,8 @@ import com.computerworld.app.R
 import com.computerworld.app.core.formatDateTime
 import com.computerworld.app.core.formatRupees
 import com.computerworld.app.data.local.BillStatus
+import com.computerworld.app.tracker.AppResult
+import com.computerworld.app.tracker.NewApplicationDialog
 import kotlinx.coroutines.launch
 
 @Composable
@@ -60,6 +62,8 @@ fun BillScreen(
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
     var showCancel by remember { mutableStateOf(false) }
+    var showTrack by remember { mutableStateOf(false) }
+    val trackedMsg = stringResource(R.string.app_added)
 
     val shareFailed = stringResource(R.string.share_failed)
     val pdfFailed = stringResource(R.string.pdf_failed)
@@ -113,6 +117,20 @@ fun BillScreen(
     }
 
     val data = state.data
+    if (showTrack && data != null) {
+        NewApplicationDialog(
+            serviceOptions = viewModel.serviceNames(),
+            initialName = data.bill.customerName,
+            initialPhone = data.bill.customerPhone,
+            onDismiss = { showTrack = false },
+            onSubmit = { service, ref, expected, name, phone, cb ->
+                viewModel.trackApplication(service, ref, expected, name, phone) { r ->
+                    if (r is AppResult.Ok) scope.launch { snackbar.showSnackbar(trackedMsg) }
+                    cb(r)
+                }
+            }
+        )
+    }
     Scaffold(
         topBar = {
             TopAppBar(
@@ -235,6 +253,12 @@ fun BillScreen(
                 enabled = !state.busy,
                 modifier = Modifier.fillMaxWidth().height(52.dp)
             ) { Text(stringResource(R.string.share_other)) }
+            if (state.canTrack && bill.status == BillStatus.ACTIVE) {
+                OutlinedButton(
+                    onClick = { showTrack = true },
+                    modifier = Modifier.fillMaxWidth().height(52.dp)
+                ) { Text(stringResource(R.string.app_track_button)) }
+            }
             if (state.canCancel && bill.status == BillStatus.ACTIVE) {
                 TextButton(
                     onClick = { showCancel = true },

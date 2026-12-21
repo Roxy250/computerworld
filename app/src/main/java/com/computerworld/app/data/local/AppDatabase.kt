@@ -13,9 +13,12 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         AuditEntity::class,
         BillEntity::class,
         BillLineEntity::class,
-        BillCounterEntity::class
+        BillCounterEntity::class,
+        CustomerEntity::class,
+        LedgerPaymentEntity::class,
+        ApplicationEntity::class
     ],
-    version = 3,
+    version = 4,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -24,6 +27,9 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun permissionDao(): PermissionDao
     abstract fun auditDao(): AuditDao
     abstract fun billDao(): BillDao
+    abstract fun customerDao(): CustomerDao
+    abstract fun ledgerDao(): LedgerDao
+    abstract fun applicationDao(): ApplicationDao
 }
 
 /** v1 -> v2: barcode column, users, permissions, audit log; favorites removed. */
@@ -107,6 +113,64 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
             "CREATE TABLE IF NOT EXISTS bill_counters (" +
                 "counterKey TEXT PRIMARY KEY NOT NULL, " +
                 "lastNumber INTEGER NOT NULL)"
+        )
+    }
+}
+
+/** v3 -> v4: customers, credit ledger payments, application tracker; bills get a customer link. */
+val MIGRATION_3_4 = object : Migration(3, 4) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS customers (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "name TEXT NOT NULL, " +
+                "phone TEXT NOT NULL, " +
+                "createdAt INTEGER NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_customers_phone ON customers (phone)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS ledger_payments (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "customerId INTEGER NOT NULL, " +
+                "amountPaise INTEGER NOT NULL, " +
+                "mode TEXT NOT NULL, " +
+                "createdAt INTEGER NOT NULL, " +
+                "userId INTEGER NOT NULL, " +
+                "userName TEXT NOT NULL, " +
+                "voided INTEGER NOT NULL, " +
+                "voidReason TEXT NOT NULL, " +
+                "voidedBy TEXT NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_ledger_payments_customerId ON ledger_payments (customerId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_ledger_payments_createdAt ON ledger_payments (createdAt)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS applications (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "serviceName TEXT NOT NULL, " +
+                "refNo TEXT NOT NULL, " +
+                "status TEXT NOT NULL, " +
+                "expectedAt INTEGER NOT NULL, " +
+                "customerId INTEGER NOT NULL, " +
+                "customerName TEXT NOT NULL, " +
+                "customerPhone TEXT NOT NULL, " +
+                "billId INTEGER NOT NULL, " +
+                "createdAt INTEGER NOT NULL, " +
+                "updatedAt INTEGER NOT NULL, " +
+                "createdBy TEXT NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_applications_status ON applications (status)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_applications_customerId ON applications (customerId)")
+
+        // Link old bills to customers (created from the names and phones already on those bills).
+        db.execSQL("ALTER TABLE bills ADD COLUMN customerId INTEGER NOT NULL DEFAULT 0")
+        db.execSQL(
+            "INSERT INTO customers (name, phone, createdAt) " +
+                "SELECT customerName, customerPhone, MIN(createdAt) FROM bills " +
+                "WHERE customerName != '' OR customerPhone != '' GROUP BY customerName, customerPhone"
+        )
+        db.execSQL(
+            "UPDATE bills SET customerId = COALESCE((SELECT c.id FROM customers c " +
+                "WHERE c.name = bills.customerName AND c.phone = bills.customerPhone LIMIT 1), 0)"
         )
     }
 }

@@ -7,6 +7,9 @@ import androidx.lifecycle.viewModelScope
 import com.computerworld.app.core.formatRupees
 import com.computerworld.app.data.local.BillStatus
 import com.computerworld.app.sync.SyncStateStore
+import com.computerworld.app.tracker.AppResult
+import com.computerworld.app.tracker.ApplicationRepository
+import com.computerworld.app.data.local.ItemTypes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -22,6 +25,7 @@ data class BillUiState(
     val loading: Boolean = true,
     val data: BillWithLines? = null,
     val canCancel: Boolean = false,
+    val canTrack: Boolean = false,
     val busy: Boolean = false,
     val cancelResult: CancelResult? = null
 )
@@ -31,7 +35,8 @@ class BillViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     @ApplicationContext private val appContext: Context,
     private val repository: BillRepository,
-    private val syncStateStore: SyncStateStore
+    private val syncStateStore: SyncStateStore,
+    private val applicationRepository: ApplicationRepository
 ) : ViewModel() {
 
     private val billId: Long = savedStateHandle.get<Long>("billId") ?: -1L
@@ -47,7 +52,12 @@ class BillViewModel @Inject constructor(
         viewModelScope.launch {
             val data = repository.loadBill(billId)
             _state.update {
-                it.copy(loading = false, data = data, canCancel = data != null && repository.canCancel())
+                it.copy(
+                    loading = false,
+                    data = data,
+                    canCancel = data != null && repository.canCancel(),
+                    canTrack = data != null && applicationRepository.canCreate()
+                )
             }
         }
     }
@@ -91,6 +101,25 @@ class BillViewModel @Inject constructor(
             val result = repository.cancelBill(billId, reason)
             _state.update { it.copy(cancelResult = result) }
             if (result == CancelResult.Ok || result == CancelResult.AlreadyCancelled) reload()
+        }
+    }
+
+    /** Service names on this bill (offered as choices when tracking an application). */
+    fun serviceNames(): List<String> =
+        _state.value.data?.lines?.filter { it.itemType == ItemTypes.SERVICE }
+            ?.map { it.name }?.distinct().orEmpty()
+
+    fun trackApplication(
+        service: String,
+        ref: String,
+        expectedAt: Long,
+        name: String,
+        phone: String,
+        onResult: (AppResult) -> Unit
+    ) {
+        val billId = _state.value.data?.bill?.id ?: 0L
+        viewModelScope.launch {
+            onResult(applicationRepository.create(service, ref, expectedAt, name, phone, billId))
         }
     }
 

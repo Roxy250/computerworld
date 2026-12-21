@@ -2,7 +2,16 @@
 
 package com.computerworld.app.pricelist
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -24,10 +33,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Clear
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.Card
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -68,6 +80,8 @@ import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.computerworld.app.R
+import com.computerworld.app.billing.ShareUtil
+import com.computerworld.app.checklist.ChecklistDialog
 import com.computerworld.app.core.formatDateTime
 import com.computerworld.app.core.formatRupees
 import com.computerworld.app.core.ui.rememberScanAction
@@ -82,6 +96,9 @@ fun PriceListScreen(
     onOpenSettings: () -> Unit,
     onOpenLogin: () -> Unit,
     onOpenCart: () -> Unit,
+    onOpenCustomers: () -> Unit,
+    onOpenApplications: () -> Unit,
+    onOpenDay: () -> Unit,
     viewModel: PriceListViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -90,6 +107,8 @@ fun PriceListScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     var editing by remember { mutableStateOf<ItemEntity?>(null) }
+    var showChecklist by remember { mutableStateOf(false) }
+    var menuOpen by remember { mutableStateOf(false) }
 
     val msgSaved = stringResource(R.string.msg_saved)
     val msgScanFailed = stringResource(R.string.msg_scan_failed)
@@ -140,6 +159,19 @@ fun PriceListScreen(
         )
     }
 
+    val checklistScope = state.scope
+    if (showChecklist && checklistScope is Scope.Category) {
+        val docs = remember(checklistScope.name) { viewModel.checklistFor(checklistScope.name) }
+        if (docs.isNotEmpty()) {
+            ChecklistDialog(
+                category = checklistScope.name,
+                docs = docs,
+                onDismiss = { showChecklist = false },
+                onShare = { text -> ShareUtil.shareTextWhatsApp(context, text, "") }
+            )
+        }
+    }
+
     Scaffold(
         topBar = {
             TopAppBar(
@@ -162,6 +194,27 @@ fun PriceListScreen(
                     }
                     IconButton(onClick = onOpenSettings) {
                         Icon(Icons.Default.Settings, contentDescription = stringResource(R.string.cd_settings))
+                    }
+                    if (session != null) {
+                        Box {
+                            IconButton(onClick = { menuOpen = true }) {
+                                Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_menu))
+                            }
+                            DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_customers)) },
+                                    onClick = { menuOpen = false; onOpenCustomers() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_applications)) },
+                                    onClick = { menuOpen = false; onOpenApplications() }
+                                )
+                                DropdownMenuItem(
+                                    text = { Text(stringResource(R.string.menu_day)) },
+                                    onClick = { menuOpen = false; onOpenDay() }
+                                )
+                            }
+                        }
                     }
                 }
             )
@@ -221,35 +274,71 @@ fun PriceListScreen(
                 )
             }
 
-            val chipColors = FilterChipDefaults.filterChipColors(
-                selectedContainerColor = MaterialTheme.colorScheme.primary,
-                selectedLabelColor = MaterialTheme.colorScheme.onPrimary
-            )
-            LazyRow(
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                item {
-                    FilterChip(
-                        selected = state.scope is Scope.All,
-                        onClick = { viewModel.onScopeChange(Scope.All) },
-                        label = { Text(stringResource(R.string.chip_all)) },
-                        colors = chipColors
-                    )
+            val isServices = state.tab == ItemTab.SERVICES
+            val inCategory = state.scope is Scope.Category
+            val showGrid = isServices && !inCategory && state.query.isBlank() && state.categories.isNotEmpty()
+
+            // System back from a category returns to the tile grid.
+            BackHandler(enabled = inCategory) { viewModel.onScopeChange(Scope.All) }
+
+            if (!isServices) {
+                val chipColors = FilterChipDefaults.filterChipColors(
+                    selectedContainerColor = MaterialTheme.colorScheme.primary,
+                    selectedLabelColor = MaterialTheme.colorScheme.onPrimary
+                )
+                LazyRow(
+                    contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    item {
+                        FilterChip(
+                            selected = state.scope is Scope.All,
+                            onClick = { viewModel.onScopeChange(Scope.All) },
+                            label = { Text(stringResource(R.string.chip_all)) },
+                            colors = chipColors
+                        )
+                    }
+                    items(state.categories) { category ->
+                        FilterChip(
+                            selected = (state.scope as? Scope.Category)?.name == category,
+                            onClick = { viewModel.onScopeChange(Scope.Category(category)) },
+                            label = { Text(category) },
+                            colors = chipColors
+                        )
+                    }
                 }
-                items(state.categories) { category ->
-                    FilterChip(
-                        selected = (state.scope as? Scope.Category)?.name == category,
-                        onClick = { viewModel.onScopeChange(Scope.Category(category)) },
-                        label = { Text(category) },
-                        colors = chipColors
+            } else if (inCategory) {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    TextButton(onClick = { viewModel.onScopeChange(Scope.All) }) {
+                        Text(stringResource(R.string.cat_all_categories))
+                    }
+                    Text(
+                        (state.scope as Scope.Category).name,
+                        modifier = Modifier.weight(1f),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold
                     )
+                    TextButton(onClick = { showChecklist = true }) {
+                        Text(stringResource(R.string.checklist_button))
+                    }
                 }
             }
 
             StatusLine(state.syncInfo)
 
-            if (state.rows.isEmpty()) {
+            if (showGrid) {
+                val counts = remember(state.rows) {
+                    state.rows.groupingBy { it.item.category }.eachCount()
+                }
+                CategoryGrid(
+                    categories = state.categories,
+                    counts = counts,
+                    onPick = { viewModel.onScopeChange(Scope.Category(it)) }
+                )
+            } else if (state.rows.isEmpty()) {
                 EmptyState(state)
             } else {
                 val canEdit = state.access.canEdit
@@ -438,5 +527,102 @@ private fun CartBar(count: Int, totalPaise: Long, onOpen: () -> Unit) {
                 Text(stringResource(R.string.button_view_bill))
             }
         }
+    }
+}
+
+
+/** Category tiles. A logo image named cat_<category> in res/drawable-nodpi is used when present. */
+@Composable
+private fun CategoryGrid(
+    categories: List<String>,
+    counts: Map<String, Int>,
+    onPick: (String) -> Unit
+) {
+    val context = LocalContext.current
+    val logos = remember(categories) {
+        categories.associateWith { name ->
+            com.computerworld.app.core.icons.ServiceIcons.iconFor(name, name, false, com.computerworld.app.core.icons.IconStyle.BLACK_WHITE).res
+        }
+    }
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(minSize = 104.dp),
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(12.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
+    ) {
+        items(categories, key = { it }, contentType = { "tile" }) { name ->
+            CategoryTile(
+                name = name,
+                count = counts[name] ?: 0,
+                logoRes = logos[name] ?: 0,
+                onClick = { onPick(name) }
+            )
+        }
+    }
+}
+
+@Composable
+private fun CategoryTile(name: String, count: Int, logoRes: Int, onClick: () -> Unit) {
+    Card(
+        onClick = onClick,
+        modifier = Modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant)
+    ) {
+        Column(
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Box(
+                modifier = Modifier
+                    .size(56.dp)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(MaterialTheme.colorScheme.surface),
+                contentAlignment = Alignment.Center
+            ) {
+                if (logoRes != 0) {
+                    Image(
+                        painter = painterResource(logoRes),
+                        contentDescription = null,
+                        modifier = Modifier.fillMaxSize().padding(6.dp),
+                        contentScale = ContentScale.Fit, colorFilter = androidx.compose.ui.graphics.ColorFilter.tint(MaterialTheme.colorScheme.onSurface)
+                    )
+                } else {
+                    Text(
+                        monogram(name),
+                        style = MaterialTheme.typography.titleLarge,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            }
+            Spacer(Modifier.size(8.dp))
+            Text(
+                name,
+                style = MaterialTheme.typography.labelLarge,
+                fontWeight = FontWeight.SemiBold,
+                textAlign = TextAlign.Center,
+                maxLines = 2,
+                minLines = 2
+            )
+            Text(
+                stringResource(R.string.cat_count, count),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** "PAN Card" -> "pan_card" (lowercase letters, digits, underscore: valid Android resource name). */
+private fun categorySlug(name: String): String =
+    name.lowercase().map { if (it in 'a'..'z' || it in '0'..'9') it else '_' }
+        .joinToString("").trim('_').replace(Regex("_+"), "_")
+
+private fun monogram(name: String): String {
+    val words = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
+    return when {
+        words.isEmpty() -> "?"
+        words.size == 1 -> words[0].take(2).replaceFirstChar { it.uppercase() }
+        else -> (words[0].take(1) + words[1].take(1)).uppercase()
     }
 }

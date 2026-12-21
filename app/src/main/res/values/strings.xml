@@ -299,4 +299,96 @@
     <string name="settings_bill_series">Bill number series</string>
     <string name="bill_series_value">%1$s (bills look like %1$s261231-001)</string>
     <string name="field_bill_series">1 to 3 letters or digits</string>
+
+    <string name="cat_all_categories">‹ All categories</string>
+    <string name="cat_count">%1$d item(s)</string>
+
+    <!-- Phase 4: customers, ledger, applications, checklists -->
+    <string name="perm_view_customers">See customers and their dues</string>
+    <string name="perm_collect_payments">Receive payments from customers</string>
+    <string name="perm_manage_applications">Track applications</string>
+
+    <string name="cd_menu">More</string>
+    <string name="button_close">Close</string>
+    <string name="menu_customers">Customers and dues</string>
+    <string name="menu_applications">Applications</string>
+    <string name="menu_day">Bills and daily summary</string>
+
+    <string name="cust_title">Customers</string>
+    <string name="cust_default_name">Customer</string>
+    <string name="cust_login_needed">Please log in to see this.</string>
+    <string name="cust_search_hint">Search by name or phone</string>
+    <string name="cust_only_dues">Only with dues</string>
+    <string name="cust_total_due">Total due: %1$s</string>
+    <string name="cust_empty">No customers yet. They are added automatically when a bill has a name or phone.</string>
+    <string name="cust_advance">Advance %1$s</string>
+    <string name="cust_add_title">Add customer</string>
+    <string name="cust_edit_title">Edit customer</string>
+    <string name="cust_privacy_note">Only name and phone are stored. Never type Aadhaar numbers here.</string>
+    <string name="cust_not_available">This customer is not available.</string>
+    <string name="cust_balance_due">Balance due: %1$s</string>
+    <string name="cust_no_dues">No dues</string>
+    <string name="cust_receive_title">Receive payment</string>
+    <string name="cust_receive_button">Receive</string>
+    <string name="cust_amount_received">Amount received (₹)</string>
+    <string name="cust_full_balance">Fill full balance</string>
+    <string name="cust_send_reminder">Send WhatsApp reminder</string>
+    <string name="cust_bills">Bills</string>
+    <string name="cust_payments">Payments received</string>
+    <string name="cust_no_bills">No bills yet.</string>
+    <string name="cust_no_payments">No payments received yet.</string>
+    <string name="cust_void_title">Cancel this payment</string>
+    <string name="cust_void_button">Cancel payment</string>
+    <string name="cust_voided">Cancelled by %1$s: %2$s</string>
+    <string name="cust_err_not_found">Not found. Please go back and try again.</string>
+    <string name="cust_err_name">Please enter the name.</string>
+    <string name="cust_err_phone_in_use">Another customer already has this phone number.</string>
+    <string name="cust_err_amount">Enter a valid amount.</string>
+    <string name="cust_err_too_much">The amount is more than the balance due.</string>
+    <string name="cust_err_already_voided">This payment is already cancelled.</string>
+    <string name="msg_ledger_reminder">Hello %1$s, a gentle reminder that %2$s is pending at %3$s. Thank you.</string>
+    <string name="day_collected_cash">Dues collected (cash)</string>
+    <string name="day_collected_upi">Dues collected (UPI)</string>
+
+    <string name="app_title">Applications</string>
+    <string name="app_search_hint">Search name, phone, service or reference</string>
+    <string name="app_filter_active">In progress</string>
+    <string name="app_filter_ready">Ready (%1$d)</string>
+    <string name="app_filter_done">Done</string>
+    <string name="app_empty">No applications here.</string>
+    <string name="app_new_title">New application</string>
+    <string name="app_track_button">Track an application</string>
+    <string name="app_added">Application added.</string>
+    <string name="app_service">Service</string>
+    <string name="app_ref">Acknowledgment / ARN number</string>
+    <string name="app_ref_hint">Not the Aadhaar number</string>
+    <string name="app_ref_line">Ref: %1$s</string>
+    <string name="app_status_label">Status</string>
+    <string name="app_expected">Expected by %1$s</string>
+    <string name="app_expected_none">No expected date</string>
+    <string name="app_expected_clear">No date</string>
+    <string name="app_in_days">In %1$d days</string>
+    <string name="app_overdue">overdue</string>
+    <string name="app_save_details">Save reference and date</string>
+    <string name="app_notify">Message customer on WhatsApp</string>
+    <string name="app_err_service">Please enter the service name.</string>
+    <string name="app_err_ref">The reference can have letters, digits, - and / only (up to 30).</string>
+    <string name="app_err_ref_aadhaar">This looks like an Aadhaar number. Enter the acknowledgment or ARN number instead.</string>
+    <string name="status_applied">Applied</string>
+    <string name="status_processing">Processing</string>
+    <string name="status_ready">Ready</string>
+    <string name="status_delivered">Delivered</string>
+    <string name="status_rejected">Rejected</string>
+    <string name="msg_app_ready">Hello %1$s, your %2$s application%3$s is ready. Please collect it from %4$s.</string>
+    <string name="msg_app_delivered">Hello %1$s, your %2$s application%3$s is complete. Thank you - %4$s.</string>
+    <string name="msg_app_rejected">Hello %1$s, your %2$s application%3$s could not be completed. Please contact %4$s.</string>
+    <string name="msg_app_processing">Hello %1$s, your %2$s application%3$s has been submitted and is being processed.%4$s - %5$s</string>
+    <string name="msg_expected_by">" Expected by %1$s."</string>
+
+    <string name="checklist_button">Documents</string>
+    <string name="checklist_title">Documents for %1$s</string>
+    <string name="checklist_note">General guide only. Rules change, so confirm on the official portal.</string>
+    <string name="checklist_send">Send on WhatsApp</string>
+    <string name="checklist_share_header">Documents to bring for %1$s:</string>
+    <string name="checklist_share_footer">Please bring the originals.</string>
 </resources>

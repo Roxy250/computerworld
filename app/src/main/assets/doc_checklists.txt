@@ -1,0 +1,173 @@
+# Documents to bring, by category. Format: Category|Document. "*" is the default list.
+# General guide only; rules change, so confirm on the official portal.
+*|Aadhaar card of the applicant
+*|Mobile number linked with Aadhaar (for OTP)
+*|Passport size photo (if the form needs one)
+*|Any document the scheme specifically asks for
+
+Aadhaar|Existing Aadhaar card or Aadhaar number
+Aadhaar|Mobile number linked with Aadhaar (OTP is needed for download and print)
+Aadhaar|For correction or update: proof of identity, address or date of birth as listed by UIDAI
+Aadhaar|Original documents (not photocopies) for correction or update
+
+PAN Card|Aadhaar card with mobile number linked (for OTP)
+PAN Card|Proof of date of birth (if not using Aadhaar)
+PAN Card|Passport size photo (paper application)
+PAN Card|Mobile number and email ID
+PAN Card|Existing PAN card (for correction or reprint)
+
+Voter ID|Aadhaar card
+Voter ID|Passport size photo
+Voter ID|Proof of age (marks card or birth certificate)
+Voter ID|Address proof
+Voter ID|Mobile number
+
+RTC Print|Survey number and Hissa number
+RTC Print|Village, Hobli and Taluk
+RTC Print|Owner's name (to search the record)
+
+EPFO|UAN number
+EPFO|Aadhaar linked with UAN
+EPFO|Mobile number linked with UAN (for OTP)
+EPFO|Bank account details (passbook or cancelled cheque)
+EPFO|Employer and service details (for a claim)
+
+Passport|Aadhaar card
+Passport|Proof of date of birth (birth certificate or marks card)
+Passport|Address proof
+Passport|Old passport (for renewal)
+Passport|Mobile number and email ID
+
+Ration Card|Aadhaar cards of all family members
+Ration Card|Passport size photos
+Ration Card|Address proof
+Ration Card|Income certificate (if needed for the card type)
+Ration Card|Mobile number
+
+Jeevan Pramaan|Aadhaar number of the pensioner
+Jeevan Pramaan|Mobile number
+Jeevan Pramaan|Pension details: PPO number, bank account, pension paying agency
+Jeevan Pramaan|Pensioner present for fingerprint or face scan
+
+Food License|Aadhaar card
+Food License|Passport size photo
+Food License|Business address proof
+Food License|Business details and any category-specific documents
+
+Ayushman|Aadhaar card of each member
+Ayushman|Ration card
+Ayushman|Mobile number
+Ayushman|Members present for eKYC
+
+Health Card|Aadhaar card
+Health Card|Mobile number linked with Aadhaar
+
+E-Shram|Aadhaar card
+E-Shram|Mobile number linked with Aadhaar
+E-Shram|Bank account details (passbook, IFSC)
+E-Shram|Nominee details
+
+Certificates|Aadhaar card
+Certificates|Ration card
+Certificates|Address proof
+Certificates|Passport size photo
+Certificates|Supporting documents for the certificate (for example school certificate or land record)
+
+Senior Citizen Card|Aadhaar card
+Senior Citizen Card|Age proof
+Senior Citizen Card|Passport size photos
+Senior Citizen Card|Address proof
+Senior Citizen Card|Mobile number
+
+Pension|Aadhaar card
+Pension|Bank passbook (Aadhaar-linked account)
+Pension|Age proof
+Pension|Passport size photo
+Pension|Mobile number
+Pension|Income or other certificates the specific scheme asks for
+
+UDID|Aadhaar card
+UDID|Passport size photo and signature
+UDID|Medical certificate or reports of the disability
+UDID|Address proof
+UDID|Mobile number
+
+Labour Card|Aadhaar card
+Labour Card|Passport size photo
+Labour Card|Bank passbook
+Labour Card|Age proof
+Labour Card|Proof of working in the construction or labour sector
+Labour Card|Ration card
+Labour Card|Mobile number
+
+Police Verification|Aadhaar card
+Police Verification|Passport size photos
+Police Verification|Address proof
+Police Verification|Application or reference number
+Police Verification|Mobile number
+
+Education Certificates|Aadhaar card
+Education Certificates|Previous marks cards
+Education Certificates|Passport size photo
+Education Certificates|Mobile number
+
+Education|Aadhaar card
+Education|Previous marks cards
+Education|Passport size photo
+Education|Mobile number and email ID
+
+Scholarship|Aadhaar card
+Scholarship|Previous year marks card
+Scholarship|Income certificate
+Scholarship|Caste certificate (if applicable)
+Scholarship|Bank passbook (Aadhaar-linked)
+Scholarship|College bonafide or fee receipt
+Scholarship|Passport size photo
+
+Business|Aadhaar card
+Business|PAN card
+Business|Business address proof
+Business|Bank account details
+Business|Passport size photos
+
+Loans|Aadhaar card
+Loans|PAN card
+Loans|Bank statement (last 6 months)
+Loans|Income or business proof
+Loans|Passport size photos
+
+FASTag|Vehicle RC (registration certificate)
+FASTag|Owner's ID proof (Aadhaar or PAN)
+FASTag|Owner's passport size photo
+FASTag|Mobile number
+
+Tickets|Names and ages of all passengers
+Tickets|ID proof of passengers (as required)
+Tickets|Mobile number
+Tickets|Travel date, from and to places
+
+Govt Schemes|Aadhaar card
+Govt Schemes|Ration card
+Govt Schemes|Bank passbook (Aadhaar-linked)
+Govt Schemes|Mobile number
+Govt Schemes|Income or caste certificate if the scheme asks for it
+
+Farmer|Aadhaar card
+Farmer|RTC (land record)
+Farmer|Bank passbook (Aadhaar-linked)
+Farmer|Mobile number
+Farmer|Passport size photo
+
+Employment|Aadhaar card
+Employment|Education certificates
+Employment|Passport size photo
+Employment|Mobile number and email ID
+
+Recharge|Mobile or DTH number
+Recharge|Operator name
+Recharge|Amount
+
+CIBIL|PAN card
+CIBIL|Aadhaar card
+CIBIL|Mobile number
+CIBIL|Email ID

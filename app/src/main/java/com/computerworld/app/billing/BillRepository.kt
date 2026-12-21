@@ -11,6 +11,11 @@ import com.computerworld.app.data.local.BillDao
 import com.computerworld.app.data.local.BillEntity
 import com.computerworld.app.data.local.BillLineEntity
 import com.computerworld.app.data.local.BillStatus
+import com.computerworld.app.data.local.CustomerDao
+import com.computerworld.app.data.local.LedgerDao
+import com.computerworld.app.data.local.LedgerPaymentEntity
+import com.computerworld.app.data.local.PayModes
+import com.computerworld.app.customers.resolveCustomerId
 import com.computerworld.app.data.local.ItemDao
 import com.computerworld.app.data.local.ItemTypes
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -65,6 +70,8 @@ data class DaySummary(
     val cashPaise: Long = 0,
     val upiPaise: Long = 0,
     val duePaise: Long = 0,
+    val collectedCashPaise: Long = 0,
+    val collectedUpiPaise: Long = 0,
     val discountPaise: Long = 0,
     val servicesPaise: Long = 0,
     val productsPaise: Long = 0,
@@ -80,6 +87,8 @@ class BillRepository @Inject constructor(
     private val db: AppDatabase,
     private val billDao: BillDao,
     private val itemDao: ItemDao,
+    private val customerDao: CustomerDao,
+    private val ledgerDao: LedgerDao,
     private val auth: AuthManager,
     private val audit: AuditLogger,
     private val settings: SettingsStore
@@ -169,6 +178,7 @@ class BillRepository @Inject constructor(
                 val next = (billDao.lastNumber(counterKey) ?: 0) + 1
                 billDao.upsertCounter(BillCounterEntity(counterKey, next))
                 number = series + dayKey + "-" + next.toString().padStart(3, '0')
+                val customerId = resolveCustomerId(customerDao, name, phone, now)
                 val id = billDao.insertBill(
                     BillEntity(
                         billNumber = number,
@@ -186,7 +196,8 @@ class BillRepository @Inject constructor(
                         status = BillStatus.ACTIVE,
                         cancelReason = "",
                         cancelledAt = 0,
-                        cancelledBy = ""
+                        cancelledBy = "",
+                        customerId = customerId
                     )
                 )
                 billDao.insertLines(lines.map { it.copy(billId = id) })
@@ -240,8 +251,9 @@ class BillRepository @Inject constructor(
                     val userId = if (all) -1L else s.userId
                     combine(
                         billDao.observeBetween(dayStart, end, userId),
-                        billDao.observeLinesBetween(dayStart, end, userId)
-                    ) { bills, lines -> summarize(bills, lines, all) }
+                        billDao.observeLinesBetween(dayStart, end, userId),
+                        ledgerDao.observeBetween(dayStart, end, userId)
+                    ) { bills, lines, payments -> summarize(bills, lines, payments, all) }
                 }
             }
     }
@@ -249,6 +261,7 @@ class BillRepository @Inject constructor(
     private fun summarize(
         bills: List<BillEntity>,
         lines: List<BillLineEntity>,
+        payments: List<LedgerPaymentEntity>,
         allUsers: Boolean
     ): DaySummary {
         val active = bills.filter { it.status == BillStatus.ACTIVE }
@@ -263,6 +276,8 @@ class BillRepository @Inject constructor(
             cashPaise = active.sumOf { it.paidCashPaise },
             upiPaise = active.sumOf { it.paidUpiPaise },
             duePaise = active.sumOf { it.duePaise },
+            collectedCashPaise = payments.filter { it.mode == PayModes.CASH }.sumOf { it.amountPaise },
+            collectedUpiPaise = payments.filter { it.mode == PayModes.UPI }.sumOf { it.amountPaise },
             discountPaise = active.sumOf { it.discountPaise },
             servicesPaise = lines.filter { it.itemType == ItemTypes.SERVICE }.sumOf { it.lineTotalPaise },
             productsPaise = lines.filter { it.itemType == ItemTypes.SALE }.sumOf { it.lineTotalPaise },
