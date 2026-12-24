@@ -6,6 +6,21 @@ plugins {
     id("com.google.dagger.hilt.android")
 }
 
+val appVersionName = providers.gradleProperty("appVersionName").orElse("0.5.0").get()
+val appVersionCode = providers.gradleProperty("appVersionCode").orElse("5000").get().toInt()
+
+val keystorePath = System.getenv("KEYSTORE_PATH")
+val keystorePasswordValue = System.getenv("KEYSTORE_PASSWORD")
+val keyAliasValue = System.getenv("KEY_ALIAS")
+val keyPasswordValue = System.getenv("KEY_PASSWORD")
+
+val hasReleaseSigning = listOf(
+    keystorePath,
+    keystorePasswordValue,
+    keyAliasValue,
+    keyPasswordValue
+).all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.computerworld.app"
     compileSdk = 35
@@ -14,16 +29,27 @@ android {
         applicationId = "com.computerworld.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 6
-        versionName = "0.5"
+        versionCode = appVersionCode
+        versionName = appVersionName
+    }
+
+    signingConfigs {
+        create("release") {
+            if (hasReleaseSigning) {
+                storeFile = file(keystorePath!!)
+                storePassword = keystorePasswordValue!!
+                keyAlias = keyAliasValue!!
+                keyPassword = keyPasswordValue!!
+            }
+        }
     }
 
     buildTypes {
         release {
             isMinifyEnabled = false
-            // Temporary: lets you install a fast release build for testing without a keystore.
-            // Create your own keystore before publishing to the Play Store.
-            signingConfig = signingConfigs.getByName("debug")
+            if (hasReleaseSigning) {
+                signingConfig = signingConfigs.getByName("release")
+            }
         }
     }
 
