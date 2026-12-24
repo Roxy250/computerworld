@@ -61,6 +61,8 @@ data class Access(
 ) {
     val canEditPrice: Boolean get() = Permission.EDIT_PRICES in permissions
     val canAssignBarcode: Boolean get() = Permission.ASSIGN_BARCODES in permissions
+    val canStock: Boolean get() = Permission.MANAGE_STOCK in permissions
+    val canReports: Boolean get() = Permission.VIEW_REPORTS in permissions
     val canManage: Boolean get() = Permission.MANAGE_ITEMS in permissions
     val canEdit: Boolean get() = canEditPrice || canAssignBarcode || canManage
     val canBill: Boolean get() = session != null && Permission.CREATE_BILLS in permissions

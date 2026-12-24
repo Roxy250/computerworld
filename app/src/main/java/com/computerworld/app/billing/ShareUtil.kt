@@ -47,6 +47,19 @@ object ShareUtil {
         return start(context, chooser)
     }
 
+    /** Opens the Android share sheet for any file (CSV, PDF, ...). */
+    fun shareFile(context: Context, file: File, mime: String, caption: String): Boolean {
+        val uri = uriFor(context, file)
+        val intent = Intent(Intent.ACTION_SEND).apply {
+            type = mime
+            putExtra(Intent.EXTRA_STREAM, uri)
+            putExtra(Intent.EXTRA_TEXT, caption)
+            clipData = ClipData.newRawUri("report", uri)
+            addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+        }
+        return start(context, Intent.createChooser(intent, null))
+    }
+
     private fun pdfIntent(uri: Uri, caption: String): Intent =
         Intent(Intent.ACTION_SEND).apply {
             type = "application/pdf"

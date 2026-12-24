@@ -11,6 +11,8 @@ import com.computerworld.app.billing.CartScreen
 import com.computerworld.app.billing.DayScreen
 import com.computerworld.app.customers.CustomerDetailScreen
 import com.computerworld.app.customers.CustomersScreen
+import com.computerworld.app.reports.ReportsScreen
+import com.computerworld.app.stock.StockScreen
 import com.computerworld.app.tracker.ApplicationsScreen
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -44,6 +46,8 @@ private object Routes {
     const val CUSTOMER = "customer/{customerId}"
     fun customer(id: Long) = "customer/$id"
     const val APPLICATIONS = "applications"
+    const val STOCK = "stock"
+    const val REPORTS = "reports"
 }
 
 /** License gate: nothing else is reachable unless the license check allows it. */
@@ -75,7 +79,9 @@ private fun AppNavHost(announcement: String) {
                 onOpenCart = { nav.navigate(Routes.CART) },
                 onOpenCustomers = { nav.navigate(Routes.CUSTOMERS) },
                 onOpenApplications = { nav.navigate(Routes.APPLICATIONS) },
-                onOpenDay = { nav.navigate(Routes.DAY) }
+                onOpenDay = { nav.navigate(Routes.DAY) },
+                onOpenStock = { nav.navigate(Routes.STOCK) },
+                onOpenReports = { nav.navigate(Routes.REPORTS) }
             )
         }
         composable(Routes.SETTINGS) {
@@ -149,5 +155,7 @@ private fun AppNavHost(announcement: String) {
         composable(Routes.APPLICATIONS) {
             ApplicationsScreen(onBack = { nav.popBackStack() })
         }
+        composable(Routes.STOCK) { StockScreen(onBack = { nav.popBackStack() }) }
+        composable(Routes.REPORTS) { ReportsScreen(onBack = { nav.popBackStack() }) }
     }
 }

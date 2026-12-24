@@ -16,9 +16,11 @@ import androidx.sqlite.db.SupportSQLiteDatabase
         BillCounterEntity::class,
         CustomerEntity::class,
         LedgerPaymentEntity::class,
-        ApplicationEntity::class
+        ApplicationEntity::class,
+        StockMovementEntity::class,
+        SupplierEntity::class
     ],
-    version = 4,
+    version = 5,
     exportSchema = false
 )
 abstract class AppDatabase : RoomDatabase() {
@@ -30,6 +32,7 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun customerDao(): CustomerDao
     abstract fun ledgerDao(): LedgerDao
     abstract fun applicationDao(): ApplicationDao
+    abstract fun stockDao(): StockDao
 }
 
 /** v1 -> v2: barcode column, users, permissions, audit log; favorites removed. */
@@ -172,5 +175,33 @@ val MIGRATION_3_4 = object : Migration(3, 4) {
             "UPDATE bills SET customerId = COALESCE((SELECT c.id FROM customers c " +
                 "WHERE c.name = bills.customerName AND c.phone = bills.customerPhone LIMIT 1), 0)"
         )
+    }
+}
+
+/** v4 -> v5: stock movements, suppliers; bill lines remember the cost price (for profit). */
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS stock_movements (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "itemId INTEGER NOT NULL, " +
+                "delta INTEGER NOT NULL, " +
+                "kind TEXT NOT NULL, " +
+                "billId INTEGER NOT NULL, " +
+                "supplierId INTEGER NOT NULL, " +
+                "unitCostPaise INTEGER NOT NULL, " +
+                "note TEXT NOT NULL, " +
+                "userName TEXT NOT NULL, " +
+                "createdAt INTEGER NOT NULL)"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_movements_itemId ON stock_movements (itemId)")
+        db.execSQL("CREATE INDEX IF NOT EXISTS index_stock_movements_billId ON stock_movements (billId)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS suppliers (" +
+                "id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, " +
+                "name TEXT NOT NULL, " +
+                "phone TEXT NOT NULL)"
+        )
+        db.execSQL("ALTER TABLE bill_lines ADD COLUMN costPaise INTEGER NOT NULL DEFAULT 0")
     }
 }

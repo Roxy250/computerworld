@@ -18,6 +18,9 @@ import com.computerworld.app.data.local.PayModes
 import com.computerworld.app.customers.resolveCustomerId
 import com.computerworld.app.data.local.ItemDao
 import com.computerworld.app.data.local.ItemTypes
+import com.computerworld.app.data.local.StockDao
+import com.computerworld.app.data.local.StockKinds
+import com.computerworld.app.data.local.StockMovementEntity
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -89,6 +92,7 @@ class BillRepository @Inject constructor(
     private val itemDao: ItemDao,
     private val customerDao: CustomerDao,
     private val ledgerDao: LedgerDao,
+    private val stockDao: StockDao,
     private val auth: AuthManager,
     private val audit: AuditLogger,
     private val settings: SettingsStore
@@ -120,7 +124,7 @@ class BillRepository @Inject constructor(
                     BillLineEntity(
                         billId = 0, itemId = 0, itemType = ITEM_TYPE_CUSTOM, category = "Extra",
                         name = name, details = "", qty = l.qty, unitPaise = l.unitPaise,
-                        listPaise = l.unitPaise, lineTotalPaise = l.unitPaise * l.qty
+                        listPaise = l.unitPaise, lineTotalPaise = l.unitPaise * l.qty, costPaise = 0
                     )
                 )
             } else {
@@ -138,7 +142,7 @@ class BillRepository @Inject constructor(
                     BillLineEntity(
                         billId = 0, itemId = item.id, itemType = item.type, category = item.category,
                         name = item.name, details = item.details, qty = l.qty, unitPaise = l.unitPaise,
-                        listPaise = list, lineTotalPaise = l.unitPaise * l.qty
+                        listPaise = list, lineTotalPaise = l.unitPaise * l.qty, costPaise = item.costPaise
                     )
                 )
             }
@@ -201,6 +205,17 @@ class BillRepository @Inject constructor(
                     )
                 )
                 billDao.insertLines(lines.map { it.copy(billId = id) })
+                // Products leave the stock (can go below zero: selling is never blocked).
+                val movements = lines
+                    .filter { it.itemType == ItemTypes.SALE && it.itemId != 0 }
+                    .map {
+                        StockMovementEntity(
+                            itemId = it.itemId, delta = -it.qty, kind = StockKinds.SALE, billId = id,
+                            supplierId = 0, unitCostPaise = 0, note = number,
+                            userName = session.displayName, createdAt = now
+                        )
+                    }
+                if (movements.isNotEmpty()) stockDao.insertMovements(movements)
                 id
             }
             val overrides = lines.count { it.unitPaise != it.listPaise && it.itemId != 0 }
@@ -219,7 +234,22 @@ class BillRepository @Inject constructor(
         val clean = reason.trim()
         if (clean.length < 3) return CancelResult.ReasonNeeded
         val bill = billDao.billById(billId) ?: return CancelResult.NotAllowed
-        val rows = billDao.cancel(billId, clean.take(120), System.currentTimeMillis(), session.displayName)
+        val now = System.currentTimeMillis()
+        val rows = db.withTransaction {
+            val changed = billDao.cancel(billId, clean.take(120), now, session.displayName)
+            if (changed > 0) {
+                // The goods come back into stock.
+                val back = stockDao.salesForBill(billId).map {
+                    StockMovementEntity(
+                        itemId = it.itemId, delta = -it.delta, kind = StockKinds.SALE_CANCEL, billId = billId,
+                        supplierId = 0, unitCostPaise = 0, note = bill.billNumber,
+                        userName = session.displayName, createdAt = now
+                    )
+                }
+                if (back.isNotEmpty()) stockDao.insertMovements(back)
+            }
+            changed
+        }
         if (rows == 0) return CancelResult.AlreadyCancelled
         audit.log(session.displayName, "BILL_CANCELLED", "${bill.billNumber}: ${clean.take(120)}")
         return CancelResult.Ok

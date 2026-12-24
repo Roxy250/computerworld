@@ -52,7 +52,9 @@ data class BillLineEntity(
     val unitPaise: Long,
     /** Price list price at the time of billing (to see manual changes later). */
     val listPaise: Long,
-    val lineTotalPaise: Long
+    val lineTotalPaise: Long,
+    /** Cost price per unit at the time of billing (0 = unknown). Used for profit reports. */
+    @ColumnInfo(defaultValue = "0") val costPaise: Long = 0
 )
 
 /** Last used bill number per series and day, so numbers never repeat. */

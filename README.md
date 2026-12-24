@@ -73,3 +73,13 @@ Users live on each phone. A new phone needs its own Admin and users.
 - Three-dot menu > "Add product or service". The pencil on a row opens the full editor (name, details, category, price, price note, cost price, barcode, remove).
 - Needs internet and the Apps Script: paste the new `apps_script/Code.gs` over the old one (keep your TOKEN), then Deploy > Manage deployments > Edit > New version > Deploy.
 - The sheet picks the permanent ID (services 1 to 99, products from 101). Removing an item only sets `active` to 0.
+
+## v0.5 - stock and reports
+
+- **Stock** (three-dot menu, needs the "Manage stock" permission; Manager yes, Staff no by default): products with stock on hand, search or scan, Low and Out filters, purchase entries (quantity, cost, supplier, note), "Set count" after counting the shelf, suppliers list, alert level.
+- Stock on hand = the sheet's `stock` column (opening count) + this phone's movements. Billing a product takes it out of stock; cancelling the bill puts it back. Selling is never blocked when stock reaches zero.
+- Stock is kept **per phone**. Phones do not share it. The sheet's `stock` column is never written by the app.
+- **Reports** (three-dot menu, needs "See all bills and daily reports"): Today, Last 7 days, This month, Last month. Totals, payment split, services vs products, per staff, top items, categories, per day. Profit shows only with the new "See cost and profit" permission (Admin only by default).
+- Profit counts only items that had a cost price when billed (older bills do not carry one) and does not subtract bill discounts.
+- Export: summary PDF, all bills CSV and item-wise CSV (open in Excel).
+- Database version is now 5 (migration keeps all data).

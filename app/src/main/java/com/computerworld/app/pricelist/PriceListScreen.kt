@@ -102,6 +102,8 @@ fun PriceListScreen(
     onOpenCustomers: () -> Unit,
     onOpenApplications: () -> Unit,
     onOpenDay: () -> Unit,
+    onOpenStock: () -> Unit,
+    onOpenReports: () -> Unit,
     viewModel: PriceListViewModel = hiltViewModel()
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
@@ -240,6 +242,18 @@ fun PriceListScreen(
                                     text = { Text(stringResource(R.string.menu_day)) },
                                     onClick = { menuOpen = false; onOpenDay() }
                                 )
+                                if (state.access.canStock) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_stock)) },
+                                        onClick = { menuOpen = false; onOpenStock() }
+                                    )
+                                }
+                                if (state.access.canReports) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_reports)) },
+                                        onClick = { menuOpen = false; onOpenReports() }
+                                    )
+                                }
                             }
                         }
                     }

@@ -12,7 +12,9 @@ import com.computerworld.app.data.local.ItemDao
 import com.computerworld.app.data.local.MIGRATION_1_2
 import com.computerworld.app.data.local.MIGRATION_2_3
 import com.computerworld.app.data.local.MIGRATION_3_4
+import com.computerworld.app.data.local.MIGRATION_4_5
 import com.computerworld.app.data.local.PermissionDao
+import com.computerworld.app.data.local.StockDao
 import com.computerworld.app.data.local.UserDao
 import dagger.Module
 import dagger.Provides
@@ -31,7 +33,7 @@ object AppModule {
     @Singleton
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "computerworld.db")
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build()
 
     @Provides
@@ -57,6 +59,9 @@ object AppModule {
 
     @Provides
     fun provideApplicationDao(db: AppDatabase): ApplicationDao = db.applicationDao()
+
+    @Provides
+    fun provideStockDao(db: AppDatabase): StockDao = db.stockDao()
 
     @Provides
     @Singleton
