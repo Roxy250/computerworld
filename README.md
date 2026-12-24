@@ -66,3 +66,10 @@ The token is inside the app, so treat it like a shared shop key: it stops strang
 5. Scan icon in the search bar finds a product by its barcode.
 
 Users live on each phone. A new phone needs its own Admin and users.
+
+## v0.4.1 - add, edit and remove products and services
+
+- New permission "Add, edit and remove products and services" (Admin only by default; switch it per role in Settings > Permissions).
+- Three-dot menu > "Add product or service". The pencil on a row opens the full editor (name, details, category, price, price note, cost price, barcode, remove).
+- Needs internet and the Apps Script: paste the new `apps_script/Code.gs` over the old one (keep your TOKEN), then Deploy > Manage deployments > Edit > New version > Deploy.
+- The sheet picks the permanent ID (services 1 to 99, products from 101). Removing an item only sets `active` to 0.

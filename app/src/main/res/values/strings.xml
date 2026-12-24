@@ -391,4 +391,30 @@
     <string name="checklist_send">Send on WhatsApp</string>
     <string name="checklist_share_header">Documents to bring for %1$s:</string>
     <string name="checklist_share_footer">Please bring the originals.</string>
+
+    <!-- v0.4.1: add / edit products and services -->
+    <string name="perm_manage_items">Add, edit and remove products and services</string>
+    <string name="menu_add_item">Add product or service</string>
+    <string name="item_form_add_title">Add item</string>
+    <string name="item_form_edit_title">Edit item #%1$d</string>
+    <string name="item_type_service">Service</string>
+    <string name="item_type_product">Product</string>
+    <string name="item_field_name">Name</string>
+    <string name="item_field_details">Details (optional)</string>
+    <string name="item_field_category">Category</string>
+    <string name="item_field_price">Price (₹)</string>
+    <string name="item_field_price_note">Price note (optional)</string>
+    <string name="item_field_price_note_hint">For example No Charges. Leave the price empty if you use a note.</string>
+    <string name="item_field_cost">Cost price (₹, optional)</string>
+    <string name="item_online_hint">Needs internet. The change is saved to the shared sheet for all phones.</string>
+    <string name="item_remove">Remove from list</string>
+    <string name="item_remove_title">Remove this item?</string>
+    <string name="item_remove_message">It will be hidden from the price list. Old bills keep it. You can bring it back in the sheet by setting active to 1.</string>
+    <string name="item_remove_confirm">Remove</string>
+    <string name="edit_error_invalid_name">Enter a name (up to 100 characters).</string>
+    <string name="edit_error_invalid_category">Choose or type a category (up to 60 characters).</string>
+    <string name="edit_error_invalid_cost">Enter a valid cost price, for example 120 or 120.50.</string>
+    <string name="edit_error_invalid_text">Details can be 200 characters and the note 60 characters at most.</string>
+    <string name="edit_error_no_free_id">All service numbers 1 to 99 are used. Ask the developer to extend the range.</string>
+    <string name="edit_error_duplicate">An item with the same category, name and details already exists.</string>
 </resources>

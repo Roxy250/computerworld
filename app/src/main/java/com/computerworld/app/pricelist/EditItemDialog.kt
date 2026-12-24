@@ -127,7 +127,7 @@ fun EditItemDialog(
 }
 
 @Composable
-private fun editErrorText(error: EditError, detail: String): String = when (error) {
+fun editErrorText(error: EditError, detail: String): String = when (error) {
     EditError.NOT_LOGGED_IN -> stringResource(R.string.edit_error_not_logged_in)
     EditError.NOT_ALLOWED -> stringResource(R.string.edit_error_not_allowed)
     EditError.ITEM_NOT_FOUND -> stringResource(R.string.edit_error_item_not_found)
@@ -138,10 +138,16 @@ private fun editErrorText(error: EditError, detail: String): String = when (erro
     EditError.NETWORK -> stringResource(R.string.edit_error_network)
     EditError.SERVER -> stringResource(R.string.edit_error_server, detail)
     EditError.REJECTED -> stringResource(R.string.edit_error_rejected, detail)
+    EditError.INVALID_NAME -> stringResource(R.string.edit_error_invalid_name)
+    EditError.INVALID_CATEGORY -> stringResource(R.string.edit_error_invalid_category)
+    EditError.INVALID_COST -> stringResource(R.string.edit_error_invalid_cost)
+    EditError.INVALID_TEXT -> stringResource(R.string.edit_error_invalid_text)
+    EditError.NO_FREE_ID -> stringResource(R.string.edit_error_no_free_id)
+    EditError.DUPLICATE_ITEM -> stringResource(R.string.edit_error_duplicate)
 }
 
 /** 3000 paise -> "30", 3050 paise -> "30.50" (for the text field). */
-private fun plainRupees(paise: Long): String {
+fun plainRupees(paise: Long): String {
     val rupees = paise / 100
     val rem = (paise % 100).toInt()
     return if (rem == 0) rupees.toString() else rupees.toString() + "." + rem.toString().padStart(2, '0')

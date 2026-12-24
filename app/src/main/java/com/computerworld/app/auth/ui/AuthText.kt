@@ -41,4 +41,5 @@ fun permissionText(permission: Permission): String = when (permission) {
     Permission.VIEW_CUSTOMERS -> stringResource(R.string.perm_view_customers)
     Permission.COLLECT_PAYMENTS -> stringResource(R.string.perm_collect_payments)
     Permission.MANAGE_APPLICATIONS -> stringResource(R.string.perm_manage_applications)
+    Permission.MANAGE_ITEMS -> stringResource(R.string.perm_manage_items)
 }

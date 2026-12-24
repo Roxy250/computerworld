@@ -12,6 +12,7 @@ import com.computerworld.app.checklist.ChecklistRepository
 import com.computerworld.app.core.formatRupees
 import com.computerworld.app.data.edit.EditError
 import com.computerworld.app.data.edit.EditResult
+import com.computerworld.app.data.edit.ItemDraft
 import com.computerworld.app.data.edit.ItemEditRepository
 import com.computerworld.app.data.local.ItemDao
 import com.computerworld.app.data.local.ItemEntity
@@ -60,7 +61,8 @@ data class Access(
 ) {
     val canEditPrice: Boolean get() = Permission.EDIT_PRICES in permissions
     val canAssignBarcode: Boolean get() = Permission.ASSIGN_BARCODES in permissions
-    val canEdit: Boolean get() = canEditPrice || canAssignBarcode
+    val canManage: Boolean get() = Permission.MANAGE_ITEMS in permissions
+    val canEdit: Boolean get() = canEditPrice || canAssignBarcode || canManage
     val canBill: Boolean get() = session != null && Permission.CREATE_BILLS in permissions
 }
 
@@ -69,6 +71,8 @@ data class PriceListUiState(
     val query: String = "",
     val scope: Scope = Scope.All,
     val categories: List<String> = emptyList(),
+    /** Categories of every active item, by type ('service' / 'sale'), for the add/edit form. */
+    val categoriesByType: Map<String, List<String>> = emptyMap(),
     val rows: List<UiItem> = emptyList(),
     val hasAnyItemsInTab: Boolean = false,
     val syncInfo: SyncInfo = SyncInfo(),
@@ -76,6 +80,18 @@ data class PriceListUiState(
     val access: Access = Access(),
     val cartCount: Int = 0,
     val cartTotalPaise: Long = 0
+)
+
+/** Raw text from the add/edit form. */
+data class ItemFormInput(
+    val type: String,
+    val category: String,
+    val name: String,
+    val details: String,
+    val priceText: String,
+    val priceNote: String,
+    val costText: String,
+    val barcode: String
 )
 
 data class EditUi(
@@ -174,6 +190,7 @@ class PriceListViewModel @Inject constructor(
             query = f.query,
             scope = scope,
             categories = categories,
+            categoriesByType = rows.groupBy({ it.item.type }, { it.item.category }).mapValues { it.value.distinct() },
             rows = shown,
             hasAnyItemsInTab = inTab.isNotEmpty(),
             syncInfo = m.info,
@@ -230,6 +247,59 @@ class PriceListViewModel @Inject constructor(
                     _editUi.value = EditUi(error = result.error, detail = result.detail)
                 }
             }
+        }
+    }
+
+    /** Saves the full add/edit form. existingId == null means a new item. */
+    fun saveItem(existingId: Int?, form: ItemFormInput) {
+        if (_editUi.value.saving) return
+        viewModelScope.launch {
+            val priceNote = form.priceNote.trim()
+            val price = if (form.priceText.isBlank() && priceNote.isNotEmpty()) {
+                0L
+            } else {
+                ItemsCsvImporter.parseMoneyToPaise(form.priceText.trim())
+            }
+            if (price == null) {
+                _editUi.value = EditUi(error = EditError.INVALID_PRICE)
+                return@launch
+            }
+            val cost = if (form.costText.isBlank()) 0L else ItemsCsvImporter.parseMoneyToPaise(form.costText.trim())
+            if (cost == null) {
+                _editUi.value = EditUi(error = EditError.INVALID_COST)
+                return@launch
+            }
+            val draft = ItemDraft(
+                type = form.type,
+                category = form.category,
+                name = form.name,
+                details = form.details,
+                pricePaise = price,
+                priceNote = priceNote,
+                costPaise = cost,
+                barcode = form.barcode
+            )
+            _editUi.value = EditUi(saving = true)
+            val result = if (existingId == null) editRepository.add(draft) else editRepository.edit(existingId, draft)
+            finishItemOp(result)
+        }
+    }
+
+    fun removeItem(itemId: Int) {
+        if (_editUi.value.saving) return
+        viewModelScope.launch {
+            _editUi.value = EditUi(saving = true)
+            finishItemOp(editRepository.remove(itemId))
+        }
+    }
+
+    private suspend fun finishItemOp(result: EditResult) {
+        when (result) {
+            EditResult.Success, EditResult.NoChange -> {
+                _editUi.value = EditUi()
+                events.send(PriceListEvent.EditSaved)
+            }
+            is EditResult.Failure -> _editUi.value = EditUi(error = result.error, detail = result.detail)
         }
     }
 

@@ -47,6 +47,20 @@ object ServiceIcons {
         "scholarship" to R.drawable.ic_bw_scholarship,
         "ticket" to R.drawable.ic_bw_ticket,
         "voter_id" to R.drawable.ic_bw_voter_id,
+        "farmer_education_scholarship" to R.drawable.ic_bw_farmer_education_scholarship,
+        "fssai" to R.drawable.ic_bw_fssai,
+        "food_licence" to R.drawable.ic_bw_fssai,
+        "food_license" to R.drawable.ic_bw_fssai,
+        "income_caste_certificate" to R.drawable.ic_bw_income_caste_certificate,
+        "jeevan_pramaan" to R.drawable.ic_bw_jeevan_pramaan,
+        "kmc_health_card" to R.drawable.ic_bw_kmc_health_card,
+        "health_card" to R.drawable.ic_bw_kmc_health_card,
+        "pm_vidyalaxmi" to R.drawable.ic_bw_pm_vidyalaxmi,
+        "police_verification" to R.drawable.ic_bw_police_verification,
+        "rtc" to R.drawable.ic_bw_rtc,
+        "senior_citizen_card" to R.drawable.ic_bw_senior_citizen_card,
+        "udid" to R.drawable.ic_bw_udid,
+        "udyam" to R.drawable.ic_bw_udyam,
     )
 
     private val official: Map<String, Int> = mapOf<String, Int>(
@@ -67,9 +81,9 @@ object ServiceIcons {
 
     private fun matches(slug: String, key: String): Boolean =
         slug == key ||
-            slug.startsWith(key + "_") ||
-            slug.endsWith("_" + key) ||
-            slug.contains("_" + key + "_")
+                slug.startsWith(key + "_") ||
+                slug.endsWith("_" + key) ||
+                slug.contains("_" + key + "_")
 
     private fun find(map: Map<String, Int>, vararg texts: String): Int? {
         for (text in texts) {

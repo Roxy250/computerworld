@@ -16,7 +16,8 @@ enum class Permission(private val defaultManager: Boolean, private val defaultSt
     VIEW_REPORTS(true, false),
     VIEW_CUSTOMERS(true, true),
     COLLECT_PAYMENTS(true, true),
-    MANAGE_APPLICATIONS(true, true);
+    MANAGE_APPLICATIONS(true, true),
+    MANAGE_ITEMS(false, false);
 
     fun defaultFor(role: Role): Boolean = when (role) {
         Role.ADMIN -> true

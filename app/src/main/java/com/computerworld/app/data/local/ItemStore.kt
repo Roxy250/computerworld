@@ -35,6 +35,8 @@ class ItemStore @Inject constructor(
         }
     }
 
+    suspend fun upsert(item: ItemEntity) = dao.upsertAll(listOf(item))
+
     suspend fun setPrice(id: Int, paise: Long) = dao.updatePrice(id, paise)
 
     suspend fun setBarcode(id: Int, code: String) = dao.updateBarcode(id, code)

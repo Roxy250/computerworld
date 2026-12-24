@@ -9,6 +9,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -86,6 +88,7 @@ import com.computerworld.app.core.formatDateTime
 import com.computerworld.app.core.formatRupees
 import com.computerworld.app.core.ui.rememberScanAction
 import com.computerworld.app.data.local.ItemEntity
+import com.computerworld.app.data.local.ItemTypes
 import com.computerworld.app.sync.SyncInfo
 import com.computerworld.app.sync.syncErrorMessage
 import com.computerworld.app.sync.toUserMessage
@@ -107,7 +110,10 @@ fun PriceListScreen(
     val context = LocalContext.current
     val focusManager = LocalFocusManager.current
     var editing by remember { mutableStateOf<ItemEntity?>(null) }
+    var adding by remember { mutableStateOf(false) }
     var showChecklist by remember { mutableStateOf(false) }
+    // Kept here (not inside the grid) so the scroll position survives opening and closing a category.
+    val gridState = rememberLazyGridState()
     var menuOpen by remember { mutableStateOf(false) }
 
     val msgSaved = stringResource(R.string.msg_saved)
@@ -138,6 +144,7 @@ fun PriceListScreen(
                 PriceListEvent.NeedLogin -> snackbarHostState.showSnackbar(msgNeedLogin)
                 PriceListEvent.EditSaved -> {
                     editing = null
+                    adding = false
                     snackbarHostState.showSnackbar(msgSaved)
                 }
             }
@@ -145,7 +152,21 @@ fun PriceListScreen(
     }
 
     val editItem = editing
-    if (editItem != null) {
+    if (state.access.canManage && (adding || editItem != null)) {
+        ItemFormDialog(
+            item = editItem,
+            defaultType = if (state.tab == ItemTab.SERVICES) ItemTypes.SERVICE else ItemTypes.SALE,
+            categoriesByType = state.categoriesByType,
+            ui = editUi,
+            onSave = { form -> viewModel.saveItem(editItem?.id, form) },
+            onRemove = { id -> viewModel.removeItem(id) },
+            onDismiss = {
+                viewModel.clearEditError()
+                editing = null
+                adding = false
+            }
+        )
+    } else if (editItem != null) {
         EditItemDialog(
             item = editItem,
             canEditPrice = state.access.canEditPrice,
@@ -201,6 +222,12 @@ fun PriceListScreen(
                                 Icon(Icons.Default.MoreVert, contentDescription = stringResource(R.string.cd_menu))
                             }
                             DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
+                                if (state.access.canManage) {
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(R.string.menu_add_item)) },
+                                        onClick = { menuOpen = false; adding = true }
+                                    )
+                                }
                                 DropdownMenuItem(
                                     text = { Text(stringResource(R.string.menu_customers)) },
                                     onClick = { menuOpen = false; onOpenCustomers() }
@@ -333,9 +360,19 @@ fun PriceListScreen(
                 val counts = remember(state.rows) {
                     state.rows.groupingBy { it.item.category }.eachCount()
                 }
+                // A category with only one item is shown as that item: tap adds it to the bill.
+                val singles = remember(state.rows) {
+                    state.rows.groupBy { it.item.category }
+                        .filterValues { it.size == 1 }
+                        .mapValues { it.value.first() }
+                }
                 CategoryGrid(
                     categories = state.categories,
                     counts = counts,
+                    singles = singles,
+                    gridState = gridState,
+                    canBill = state.access.canBill,
+                    onAddSingle = { viewModel.onAddToCart(it) },
                     onPick = { viewModel.onScopeChange(Scope.Category(it)) }
                 )
             } else if (state.rows.isEmpty()) {
@@ -536,15 +573,25 @@ private fun CartBar(count: Int, totalPaise: Long, onOpen: () -> Unit) {
 private fun CategoryGrid(
     categories: List<String>,
     counts: Map<String, Int>,
+    singles: Map<String, UiItem>,
+    gridState: LazyGridState,
+    canBill: Boolean,
+    onAddSingle: (ItemEntity) -> Unit,
     onPick: (String) -> Unit
 ) {
-    val context = LocalContext.current
-    val logos = remember(categories) {
+    val logos = remember(categories, singles) {
         categories.associateWith { name ->
-            com.computerworld.app.core.icons.ServiceIcons.iconFor(name, name, false, com.computerworld.app.core.icons.IconStyle.BLACK_WHITE).res
+            val single = singles[name]
+            com.computerworld.app.core.icons.ServiceIcons.iconFor(
+                name,
+                single?.item?.name ?: name,
+                single?.item?.type != "sale",
+                com.computerworld.app.core.icons.IconStyle.BLACK_WHITE
+            ).res
         }
     }
     LazyVerticalGrid(
+        state = gridState,
         columns = GridCells.Adaptive(minSize = 104.dp),
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(12.dp),
@@ -552,18 +599,22 @@ private fun CategoryGrid(
         verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         items(categories, key = { it }, contentType = { "tile" }) { name ->
+            val single = singles[name]
             CategoryTile(
                 name = name,
                 count = counts[name] ?: 0,
+                priceText = single?.priceText,
                 logoRes = logos[name] ?: 0,
-                onClick = { onPick(name) }
+                onClick = {
+                    if (single != null && canBill) onAddSingle(single.item) else onPick(name)
+                }
             )
         }
     }
 }
 
 @Composable
-private fun CategoryTile(name: String, count: Int, logoRes: Int, onClick: () -> Unit) {
+private fun CategoryTile(name: String, count: Int, priceText: String?, logoRes: Int, onClick: () -> Unit) {
     Card(
         onClick = onClick,
         modifier = Modifier.fillMaxWidth(),
@@ -604,19 +655,22 @@ private fun CategoryTile(name: String, count: Int, logoRes: Int, onClick: () -> 
                 maxLines = 2,
                 minLines = 2
             )
-            Text(
-                stringResource(R.string.cat_count, count),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            if (priceText != null) {
+                Text(
+                    priceText,
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.Bold
+                )
+            } else {
+                Text(
+                    stringResource(R.string.cat_count, count),
+                    style = MaterialTheme.typography.labelSmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }
-
-/** "PAN Card" -> "pan_card" (lowercase letters, digits, underscore: valid Android resource name). */
-private fun categorySlug(name: String): String =
-    name.lowercase().map { if (it in 'a'..'z' || it in '0'..'9') it else '_' }
-        .joinToString("").trim('_').replace(Regex("_+"), "_")
 
 private fun monogram(name: String): String {
     val words = name.trim().split(Regex("\\s+")).filter { it.isNotEmpty() }
