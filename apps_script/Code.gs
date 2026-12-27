@@ -181,20 +181,18 @@ function addItem_(req) {
   var code = str_(req.barcode);
   if (code.length > 64) return { ok: false, error: 'bad_barcode' };
 
-  var maxService = 0, maxSale = 100;
+  var maxId = 0;
   for (var r = 1; r < data.length; r++) {
     var id = Number(data[r][col.id]);
     if (!isFinite(id) || id <= 0) continue;
-    if (id <= 99) { if (id > maxService) maxService = id; }
-    else if (id >= 101) { if (id > maxSale) maxSale = id; }
+    if (id > maxId) maxId = id;
     if (code !== '' && str_(data[r][col.barcode]) === code) return { ok: false, error: 'barcode_in_use', item_id: id };
     if (str_(data[r][col.type]).toLowerCase() === type && str_(data[r][col.category]) === category &&
         str_(data[r][col.name]) === name && str_(data[r][col.details]) === details && isActive_(data[r][col.active])) {
       return { ok: false, error: 'duplicate_item', item_id: id };
     }
   }
-  var newId = type === 'service' ? maxService + 1 : maxSale + 1;
-  if (type === 'service' && newId > 99) return { ok: false, error: 'no_free_id' };
+  var newId = maxId + 1;
 
   var width = sh.getLastColumn();
   var row = [];

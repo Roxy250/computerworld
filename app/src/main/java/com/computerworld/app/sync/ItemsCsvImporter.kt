@@ -70,14 +70,6 @@ object ItemsCsvImporter {
                     continue
                 }
             }
-            if (type == ItemTypes.SERVICE && id !in 1..99) {
-                errors.add("$rowLabel: service ids must be 1 to 99.")
-                continue
-            }
-            if (type == ItemTypes.SALE && id < 101) {
-                errors.add("$rowLabel: sale ids must start at 101.")
-                continue
-            }
             if (!seenIds.add(id)) {
                 errors.add("$rowLabel: this id appears more than once.")
                 continue
